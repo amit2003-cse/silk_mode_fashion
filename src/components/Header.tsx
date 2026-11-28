@@ -31,18 +31,31 @@ export default function Header({ onSelectProduct }: HeaderProps) {
   const [searchResults, setSearchResults] = useState<SareeProduct[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const desktopSearchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  // Close desktop search dropdown on click outside
+  // Close desktop search overlay on Escape key
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setSearchQuery("");
         setIsSearchFocused(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
   }, []);
+
+  // Auto-focus desktop search input when overlay opens
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => {
+        desktopSearchInputRef.current?.focus();
+        searchInputRef.current?.focus();
+      }, 80);
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     if (searchQuery.trim() === "") {
@@ -59,15 +72,8 @@ export default function Header({ onSelectProduct }: HeaderProps) {
     }
   }, [searchQuery]);
 
-  useEffect(() => {
-    if (searchOpen) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 100);
-    }
-  }, [searchOpen]);
 
-  // Concise navigation links tailored to fit cleanly without overlapping
+// Concise navigation links tailored to fit cleanly without overlapping
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "All Sarees", href: "/collections" },
@@ -84,8 +90,8 @@ export default function Header({ onSelectProduct }: HeaderProps) {
       <header className="sticky top-0 z-40 bg-white border-b border-stone-200 shadow-2xs transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 lg:gap-3 xl:gap-6 min-h-[84px] lg:min-h-[94px] py-1.5 lg:py-2">
-            {/* Mobile Menu Button (Left on mobile) */}
-            <div className="flex items-center lg:hidden">
+            {/* Mobile Left Side: Hamburger + Search Icon */}
+            <div className="flex items-center gap-1 lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
@@ -93,6 +99,15 @@ export default function Header({ onSelectProduct }: HeaderProps) {
                 aria-label="Open mobile menu"
               >
                 <Menu className="w-6 h-6" />
+              </button>
+              {/* Mobile Search Icon — left of logo */}
+              <button
+                type="button"
+                onClick={() => setSearchOpen(!searchOpen)}
+                className="p-2 text-stone-800 hover:text-[#58111A]"
+                aria-label="Search"
+              >
+                <Search className="w-5 h-5" />
               </button>
             </div>
 
@@ -130,121 +145,17 @@ export default function Header({ onSelectProduct }: HeaderProps) {
               ))}
             </nav>
 
-            {/* Actions: Search Input & WhatsApp Header Contact */}
-            <div className="flex items-center space-x-2 lg:space-x-2.5 xl:space-x-3 shrink-0">
-              {/* Desktop Search Input (Solid luxury pill with expand & dropdown) */}
-              <div
-                ref={searchContainerRef}
-                className="relative hidden md:block w-36 lg:w-44 xl:w-56 focus-within:w-48 lg:focus-within:w-56 xl:focus-within:w-64 transition-all duration-200 z-30"
-              >
-                <div className="relative flex items-center">
-                  <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onFocus={() => setIsSearchFocused(true)}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setIsSearchFocused(true);
-                    }}
-                    placeholder="Search sarees, silks..."
-                    className="w-full bg-[#F6F5F2] hover:bg-[#F0EEEA] focus:bg-white text-stone-900 placeholder:text-stone-400 text-xs xl:text-[13px] pl-8.5 pr-7 py-2 rounded-full border border-stone-200/90 focus:outline-none focus:border-[#58111A] focus:ring-2 focus:ring-[#58111A]/10 shadow-2xs transition"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      className="absolute right-2.5 w-4 h-4 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-600 text-[10px] flex items-center justify-center transition"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-
-                {/* Dropdown: Popular Searches (When empty & focused) */}
-                {isSearchFocused && searchQuery.trim() === "" && (
-                  <div className="absolute top-full mt-2 w-72 right-0 bg-white border border-stone-200/90 rounded-2xl shadow-xl z-50 p-3.5">
-                    <p className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-2">
-                      Popular Searches
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {POPULAR_SEARCHES.map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => {
-                            setSearchQuery(item);
-                            setIsSearchFocused(true);
-                          }}
-                          className="px-2.5 py-1 text-xs bg-stone-100 hover:bg-[#58111A] hover:text-white text-stone-700 rounded-full transition cursor-pointer"
-                        >
-                          {item}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Dropdown: Live Search Results */}
-                {isSearchFocused && searchQuery.trim() !== "" && (
-                  <div className="absolute top-full mt-2 w-80 right-0 bg-white border border-stone-200/90 rounded-2xl shadow-xl z-50 overflow-hidden max-h-96 overflow-y-auto">
-                    <div className="p-2.5 bg-stone-50/80 border-b border-stone-100 flex items-center justify-between text-xs font-semibold text-stone-600">
-                      <span>Matching Products ({searchResults.length})</span>
-                      <Link
-                        href={`/collections?q=${encodeURIComponent(searchQuery)}`}
-                        onClick={() => {
-                          setIsSearchFocused(false);
-                          setSearchQuery("");
-                        }}
-                        className="text-[#58111A] hover:underline text-[11px]"
-                      >
-                        View in Shop →
-                      </Link>
-                    </div>
-
-                    {searchResults.length > 0 ? (
-                      searchResults.slice(0, 6).map((product) => (
-                        <Link
-                          key={product.id}
-                          href={`/products/${product.slug}`}
-                          onClick={() => {
-                            onSelectProduct?.(product);
-                            setSearchQuery("");
-                            setIsSearchFocused(false);
-                          }}
-                          className="flex items-center p-2.5 hover:bg-stone-50 cursor-pointer transition space-x-3 border-b border-stone-100 last:border-b-0 group"
-                        >
-                          <div className="relative w-11 h-13 rounded-md overflow-hidden flex-shrink-0 bg-stone-100">
-                            <Image src={product.images[0]} alt={product.name} fill className="object-cover group-hover:scale-105 transition-transform duration-200" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-semibold text-stone-900 truncate group-hover:text-[#58111A] transition-colors">
-                              {product.name}
-                            </p>
-                            <p className="text-[11px] text-stone-500">{product.category}</p>
-                            <p className="text-xs font-bold text-[#58111A] mt-0.5">₹{product.price.toLocaleString("en-IN")}</p>
-                          </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-[#58111A] group-hover:translate-x-0.5 transition" />
-                        </Link>
-                      ))
-                    ) : (
-                      <div className="p-4 text-center">
-                        <p className="text-xs text-stone-500">No sarees found for &quot;{searchQuery}&quot;</p>
-                        <p className="text-[11px] text-stone-400 mt-1">Try searching for &quot;Silk&quot;, &quot;Banarasi&quot;, or &quot;Lehenga&quot;</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Mobile Search Button */}
+            {/* Actions: Search Icon + Account + Cart + Enquire */}
+            <div className="flex items-center space-x-1.5 xl:space-x-2 shrink-0">
+              {/* Desktop Search Icon Button */}
               <button
                 type="button"
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="md:hidden p-2 text-stone-800 hover:text-[#58111A]"
+                onClick={() => setSearchOpen(true)}
+                className="hidden lg:flex items-center gap-1.5 text-stone-600 hover:text-[#58111A] border border-stone-200 hover:border-[#58111A] rounded-full px-3 py-1.5 text-xs font-medium transition-colors bg-[#F6F5F2] hover:bg-white"
                 aria-label="Search"
               >
-                <Search className="w-5 h-5" />
+                <Search className="w-3.5 h-3.5" />
+                <span className="text-stone-400">Search sarees…</span>
               </button>
 
               {/* Account / Sign In Button */}
@@ -301,9 +212,9 @@ export default function Header({ onSelectProduct }: HeaderProps) {
             </div>
           </div>
 
-          {/* Mobile Search Input Drawer */}
+          {/* Mobile Search Input Drawer (below header bar) */}
           {searchOpen && (
-            <div className="md:hidden pb-4 pt-1">
+            <div className="lg:hidden pb-4 pt-1">
               <div className="relative flex items-center">
                 <Search className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
                 <input
@@ -312,15 +223,11 @@ export default function Header({ onSelectProduct }: HeaderProps) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sarees, silk, lehenga..."
-                  /* Note: text-base prevents iOS Safari zoom */
                   className="w-full bg-[#F6F5F2] text-stone-900 placeholder-stone-400 text-sm pl-10 pr-10 py-2.5 rounded-full border border-stone-200 focus:outline-none focus:border-[#58111A] focus:bg-white"
                 />
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearchOpen(false);
-                    setSearchQuery("");
-                  }}
+                  onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
                   className="absolute right-3.5 p-1 text-stone-400 hover:text-stone-700"
                 >
                   <X className="w-4 h-4" />
@@ -330,9 +237,7 @@ export default function Header({ onSelectProduct }: HeaderProps) {
               {/* Mobile Quick Tags when empty */}
               {searchQuery.trim() === "" && (
                 <div className="mt-2.5 px-1">
-                  <p className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-1.5">
-                    Popular:
-                  </p>
+                  <p className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-1.5">Popular:</p>
                   <div className="flex flex-wrap gap-1.5">
                     {POPULAR_SEARCHES.map((item) => (
                       <button
@@ -355,10 +260,7 @@ export default function Header({ onSelectProduct }: HeaderProps) {
                     <span>Found ({searchResults.length})</span>
                     <Link
                       href={`/collections?q=${encodeURIComponent(searchQuery)}`}
-                      onClick={() => {
-                        setSearchOpen(false);
-                        setSearchQuery("");
-                      }}
+                      onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
                       className="text-[#58111A] hover:underline text-[11px]"
                     >
                       View in Shop →
@@ -369,11 +271,7 @@ export default function Header({ onSelectProduct }: HeaderProps) {
                       <Link
                         key={product.id}
                         href={`/products/${product.slug}`}
-                        onClick={() => {
-                          onSelectProduct?.(product);
-                          setSearchOpen(false);
-                          setSearchQuery("");
-                        }}
+                        onClick={() => { onSelectProduct?.(product); setSearchOpen(false); setSearchQuery(""); }}
                         className="flex items-center p-3 border-b border-stone-100 hover:bg-stone-50 space-x-3 cursor-pointer"
                       >
                         <div className="relative w-12 h-14 rounded overflow-hidden flex-shrink-0 bg-stone-100">
@@ -397,6 +295,99 @@ export default function Header({ onSelectProduct }: HeaderProps) {
           )}
         </div>
       </header>
+
+      {/* Desktop Search Overlay — full-width, slides down from top */}
+      {searchOpen && (
+        <div className="hidden lg:block fixed inset-0 z-50">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
+          />
+          {/* Search Panel */}
+          <div className="relative bg-white shadow-2xl border-b border-stone-200 px-6 py-6 max-w-3xl mx-auto mt-24 rounded-2xl">
+            <div className="flex items-center gap-3">
+              <Search className="w-5 h-5 text-stone-400 shrink-0" />
+              <input
+                ref={desktopSearchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search sarees, silks, lehenga…"
+                className="flex-1 text-base text-stone-900 placeholder:text-stone-400 bg-transparent outline-none"
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
+                className="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Popular searches */}
+            {searchQuery.trim() === "" && (
+              <div className="mt-5">
+                <p className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-2.5">Popular Searches</p>
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_SEARCHES.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setSearchQuery(item)}
+                      className="px-3 py-1.5 text-xs bg-stone-100 hover:bg-[#58111A] hover:text-white text-stone-700 rounded-full transition cursor-pointer"
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Live Results */}
+            {searchQuery.trim() !== "" && (
+              <div className="mt-4 max-h-80 overflow-y-auto divide-y divide-stone-100">
+                <div className="pb-2 flex items-center justify-between text-xs font-semibold text-stone-500">
+                  <span>{searchResults.length} result{searchResults.length !== 1 ? "s" : ""} for &ldquo;{searchQuery}&rdquo;</span>
+                  <Link
+                    href={`/collections?q=${encodeURIComponent(searchQuery)}`}
+                    onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
+                    className="text-[#58111A] hover:underline"
+                  >
+                    View all in Shop →
+                  </Link>
+                </div>
+                {searchResults.length > 0 ? (
+                  searchResults.slice(0, 6).map((product) => (
+                    <Link
+                      key={product.id}
+                      href={`/products/${product.slug}`}
+                      onClick={() => { onSelectProduct?.(product); setSearchOpen(false); setSearchQuery(""); }}
+                      className="flex items-center py-3 gap-3 hover:bg-stone-50 rounded-lg px-2 group transition cursor-pointer"
+                    >
+                      <div className="relative w-12 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-stone-100">
+                        <Image src={product.images[0]} alt={product.name} fill className="object-cover group-hover:scale-105 transition-transform duration-200" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-stone-900 truncate group-hover:text-[#58111A] transition-colors">{product.name}</p>
+                        <p className="text-xs text-stone-500">{product.category}</p>
+                        <p className="text-sm font-bold text-[#58111A] mt-0.5">₹{product.price.toLocaleString("en-IN")}</p>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-stone-300 group-hover:text-[#58111A] group-hover:translate-x-0.5 transition shrink-0" />
+                    </Link>
+                  ))
+                ) : (
+                  <div className="py-8 text-center">
+                    <p className="text-sm text-stone-500">No sarees found for &quot;{searchQuery}&quot;</p>
+                    <p className="text-xs text-stone-400 mt-1">Try &quot;Silk&quot;, &quot;Banarasi&quot;, or &quot;Lehenga&quot;</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Mobile Slide-Out Drawer */}
       {mobileMenuOpen && (
