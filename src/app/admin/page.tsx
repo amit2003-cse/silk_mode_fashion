@@ -103,7 +103,6 @@ export default function AdminPage() {
   const [returns, setReturns] = useState<AdminReturn[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [searchQ, setSearchQ] = useState("");
-  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
 
   // Product Modal State
@@ -130,7 +129,7 @@ export default function AdminPage() {
     try {
       const [pRes, oRes, rRes] = await Promise.all([
         fetch("/api/admin/products", { cache: "no-store" }),
-        fetch(`/api/admin/orders?status=${encodeURIComponent(orderStatusFilter)}`, {
+        fetch("/api/admin/orders", {
           cache: "no-store",
         }),
         fetch("/api/admin/returns", { cache: "no-store" }),
@@ -150,7 +149,7 @@ export default function AdminPage() {
     } finally {
       setLoadingData(false);
     }
-  }, [orderStatusFilter]);
+  }, []);
 
   useEffect(() => {
     if (user?.role === "admin") {
@@ -533,7 +532,6 @@ export default function AdminPage() {
                   [
                     { key: "products", label: `Products (${products.length})`, icon: ShoppingBag },
                     { key: "orders", label: `Orders (${orders.length})`, icon: Package },
-                    { key: "returns", label: `Returns (${returns.length})`, icon: RotateCcw },
                   ] as const
                 ).map(({ key, label, icon: Icon }) => (
                   <button
@@ -648,26 +646,8 @@ export default function AdminPage() {
             {/* ORDERS TAB */}
             {activeTab === "orders" && (
               <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-stone-600">Filter Status:</span>
-                  <div className="relative inline-block">
-                    <select
-                      value={orderStatusFilter}
-                      onChange={(e) => setOrderStatusFilter(e.target.value)}
-                      className="appearance-none pl-3.5 pr-9 py-2 text-base rounded-xl border border-stone-300 bg-white cursor-pointer"
-                    >
-                      {["all", "confirmed", "shipped", "delivered", "cancelled"].map((s) => (
-                        <option key={s} value={s}>
-                          {s.toUpperCase()}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-stone-500 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
-                  </div>
-                </div>
-
                 <div className="space-y-3">
-                  {orders.map((order, idx) => (
+                  {orders.map((order) => (
                     <div
                       key={order.id}
                       className="bg-white border border-[#E8DEC8] rounded-2xl p-4 space-y-3"
@@ -741,45 +721,6 @@ export default function AdminPage() {
                             ))}
                           </ul>
                         </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div className="relative">
-                          <select
-                            value={order.orderStatus}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setOrders((prev) =>
-                                prev.map((o, i) => (i === idx ? { ...o, orderStatus: val } : o))
-                              );
-                            }}
-                            className="w-full appearance-none pl-3.5 pr-9 py-2 text-base rounded-xl border border-stone-300 bg-white cursor-pointer"
-                          >
-                            {Array.from(
-                              new Set([
-                                ...(order.orderStatus === "placed" || order.orderStatus === "packed"
-                                  ? [order.orderStatus]
-                                  : []),
-                                "confirmed",
-                                "shipped",
-                                "delivered",
-                                "cancelled",
-                              ])
-                            ).map((s) => (
-                              <option key={s} value={s}>
-                                {s.toUpperCase()}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown className="w-4 h-4 text-stone-500 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateOrder(order)}
-                          className="inline-flex items-center justify-center gap-1 bg-[#58111A] hover:bg-[#460D1B] text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-                        >
-                          <Check className="w-3.5 h-3.5" /> Save
-                        </button>
                       </div>
                     </div>
                   ))}

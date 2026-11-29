@@ -8,10 +8,8 @@ import {
   ArrowLeft,
   Loader2,
   MapPin,
-  RotateCcw,
+  MessageCircle,
   Truck,
-  Upload,
-  XCircle,
 } from "lucide-react";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Header from "@/components/Header";
@@ -345,173 +343,34 @@ export default function OrderDetailPage() {
               </p>
             </div>
 
-            {/* Pre-Shipment Cancellation */}
-            {canCancel && (
+            {/* Return via WhatsApp Support */}
+            {order.orderStatus !== "cancelled" && (
               <div className="bg-white border border-[#E8DEC8] rounded-2xl p-6 space-y-3">
                 <h2 className="font-serif-luxury text-lg font-bold text-stone-900 flex items-center gap-2">
-                  <XCircle className="w-4 h-4 text-red-600" />
-                  <span>Cancel Order</span>
+                  <MessageCircle className="w-5 h-5 text-[#25D366]" />
+                  <span>Need a Return? Request via WhatsApp</span>
                 </h2>
-                <p className="text-xs text-stone-500">
-                  Orders can be cancelled before shipment. Paid online orders are refunded automatically.
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Returns are accepted within <strong>3 days of delivery</strong> for damaged,
+                  wrong, or incorrect-colour items. Please share your{" "}
+                  <strong>Order ID ({order.orderNumber})</strong> along with a mandatory{" "}
+                  <strong>360° uncut parcel unboxing video</strong> on WhatsApp for return approval.
+                  <span className="block mt-1 text-[11px] text-stone-500">
+                    Note: Orders once placed cannot be cancelled. Shipping fee (₹149) is
+                    non-refundable.
+                  </span>
                 </p>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    placeholder="Reason for cancellation (optional)"
-                    value={cancelReason}
-                    onChange={(e) => setCancelReason(e.target.value)}
-                    className="flex-1 px-3.5 py-2 text-base rounded-xl border border-stone-300"
-                  />
-                  <button
-                    type="button"
-                    disabled={cancelling}
-                    onClick={handleCancelOrder}
-                    className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
-                  >
-                    {cancelling ? "Cancelling..." : "Confirm Cancellation"}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Existing Return Status */}
-            {returnRequest && (
-              <div className="bg-white border border-[#E8DEC8] rounded-2xl p-6 space-y-2 text-xs">
-                <h2 className="font-serif-luxury text-lg font-bold text-stone-900">
-                  Return Request ({returnRequest.status.toUpperCase()})
-                </h2>
-                <p className="text-stone-600">
-                  Reason: <strong>{returnRequest.reason.replace("_", " ")}</strong>
-                </p>
-                {returnRequest.description && (
-                  <p className="text-stone-600">{returnRequest.description}</p>
-                )}
-                {returnRequest.adminNote && (
-                  <p className="text-[#58111A] font-medium">Note: {returnRequest.adminNote}</p>
-                )}
-              </div>
-            )}
-
-            {/* 3-Day Return Form */}
-            {canReturn && (
-              <div className="bg-white border border-[#E8DEC8] rounded-2xl p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="font-serif-luxury text-lg font-bold text-stone-900 flex items-center gap-2">
-                      <RotateCcw className="w-4 h-4 text-[#58111A]" />
-                      <span>Request Return / Refund</span>
-                    </h2>
-                    <p className="text-xs text-stone-500">
-                      Eligible within 3 days of delivery for damaged, wrong, or incorrect-colour items.
-                    </p>
-                  </div>
-                  {!showReturnForm && (
-                    <button
-                      type="button"
-                      onClick={() => setShowReturnForm(true)}
-                      className="px-4 py-2 rounded-xl bg-[#58111A] text-white text-xs font-semibold cursor-pointer"
-                    >
-                      Request Return
-                    </button>
-                  )}
-                </div>
-
-                {showReturnForm && (
-                  <form onSubmit={handleSubmitReturn} className="space-y-3 pt-2">
-                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1">
-                      <p className="font-bold">360° Unboxing Video Required on WhatsApp</p>
-                      <p>
-                        To approve your return, please send a{" "}
-                        <strong>360° uncut parcel unboxing video</strong> (recorded at delivery
-                        before opening the seal) along with your Order ID{" "}
-                        <strong>{order.orderNumber}</strong> to our WhatsApp:{" "}
-                        <a
-                          href={`https://wa.me/917359345438?text=${encodeURIComponent(
-                            `Namaste! Sharing 360° unboxing video for Return Request of Order ID: ${order.orderNumber}`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-bold underline text-[#58111A]"
-                        >
-                          +91 7359345438
-                        </a>
-                        .
-                      </p>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-stone-700 mb-1">
-                        Issue Type
-                      </label>
-                      <select
-                        value={returnReason}
-                        onChange={(e) => setReturnReason(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-base rounded-xl border border-stone-300 bg-white"
-                      >
-                        <option value="damaged">Damaged Product</option>
-                        <option value="wrong_product">Wrong Product Delivered</option>
-                        <option value="incorrect_color">Incorrect Colour Delivered</option>
-                      </select>
-                    </div>
-
-                    <textarea
-                      rows={3}
-                      placeholder="Describe the issue..."
-                      value={returnDesc}
-                      onChange={(e) => setReturnDesc(e.target.value)}
-                      className="w-full px-3.5 py-2 text-base rounded-xl border border-stone-300"
-                    />
-
-                    {order.paymentMethod === "cod" && (
-                      <input
-                        type="text"
-                        required
-                        placeholder="Your UPI ID or Bank Account + IFSC for COD refund"
-                        value={refundUpiOrBank}
-                        onChange={(e) => setRefundUpiOrBank(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-base rounded-xl border border-stone-300"
-                      />
-                    )}
-
-                    <div className="space-y-2">
-                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold cursor-pointer">
-                        <Upload className="w-4 h-4 text-[#58111A]" />
-                        <span>
-                          {uploadingPhoto
-                            ? "Uploading..."
-                            : `Upload Proof Photo (${proofImages.length}/3)`}
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          disabled={uploadingPhoto || proofImages.length >= 3}
-                          onChange={handleUploadProof}
-                          className="hidden"
-                        />
-                      </label>
-                      {proofImages.length > 0 && (
-                        <div className="flex gap-2">
-                          {proofImages.map((url, i) => (
-                            <div
-                              key={i}
-                              className="relative w-16 h-16 rounded-lg overflow-hidden border border-stone-200"
-                            >
-                              <Image src={url} alt="Proof" fill className="object-cover" />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={submittingReturn || proofImages.length === 0}
-                      className="bg-[#58111A] hover:bg-[#460D1B] disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
-                    >
-                      {submittingReturn ? "Submitting..." : "Submit Return Request"}
-                    </button>
-                  </form>
-                )}
+                <a
+                  href={`https://wa.me/917359345438?text=${encodeURIComponent(
+                    `Namaste SilkMode Fashion! I want to request a return for Order ID: ${order.orderNumber}. Sharing my 360° unboxing video.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-xs transition"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Request Return on WhatsApp</span>
+                </a>
               </div>
             )}
           </div>

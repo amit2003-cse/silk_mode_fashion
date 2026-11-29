@@ -30,22 +30,18 @@ export default function ReturnPolicyPage() {
 
           <section className="space-y-2 text-sm text-stone-700 leading-relaxed">
             <h2 className="font-serif-luxury text-lg font-bold text-stone-900">
-              1. Order Cancellation (Before Shipment)
+              1. Order Cancellation Policy
             </h2>
             <p>
-              You can cancel your order anytime before it is shipped from your{" "}
-              <Link href="/orders" className="text-[#58111A] font-semibold underline">
-                My Orders
-              </Link>{" "}
-              page (while the order status is <strong>Placed</strong>, <strong>Confirmed</strong>,
-              or <strong>Packed</strong>). Once an order is marked <strong>Shipped</strong>,
-              cancellation is not permitted.
+              <strong>Orders once placed cannot be cancelled.</strong> Please review your selected
+              saree/outfit, shade, quantity, and delivery address carefully before completing
+              checkout.
             </p>
           </section>
 
           <section className="space-y-2 text-sm text-stone-700 leading-relaxed">
             <h2 className="font-serif-luxury text-lg font-bold text-stone-900">
-              2. 3-Day Return Eligibility
+              2. 3-Day Return Eligibility (WhatsApp Support)
             </h2>
             <p>
               We accept return requests within <strong>3 days (72 hours) of delivery</strong>{" "}
@@ -59,15 +55,19 @@ export default function ReturnPolicyPage() {
             <p>
               <strong>Mandatory 360° Unboxing Video:</strong> Customers must record a{" "}
               <strong>360° uncut parcel unboxing video</strong> at the time of delivery (showing
-              the sealed package from all sides before opening). For return approval, please submit
-              your return request under{" "}
-              <Link href="/orders" className="text-[#58111A] font-semibold underline">
-                My Orders
-              </Link>{" "}
-              with <strong>1–3 clear proof photos</strong> and send the{" "}
-              <strong>360° unboxing video along with your Order ID on WhatsApp (+91 7359345438)</strong>.
-              Return requests without a valid 360° unboxing video will not be approved. Items must
-              be unused, unwashed, and in original packaging with tags intact.
+              the sealed package from all sides before opening). To request a return, please message
+              us directly on{" "}
+              <a
+                href="https://wa.me/917359345438"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#58111A] font-semibold underline"
+              >
+                WhatsApp (+91 7359345438)
+              </a>{" "}
+              with your <strong>Order ID and 360° unboxing video</strong>. Return requests without
+              a valid 360° unboxing video will not be approved. Items must be unused, unwashed, and
+              in original packaging with tags intact.
             </p>
           </section>
 
