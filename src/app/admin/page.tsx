@@ -616,8 +616,7 @@ export default function AdminPage() {
                             ₹{p.price.toLocaleString("en-IN")}
                           </p>
                           <p className="text-[10px] text-stone-500 mt-0.5">
-                            {p.colors.length} colour(s) • Total stock:{" "}
-                            {p.colors.reduce((s, c) => s + (c.stock ?? 0), 0)}
+                            {p.colors.length} colour(s)
                           </p>
                         </div>
                         <div className="flex items-center gap-2 mt-2">
@@ -847,14 +846,34 @@ export default function AdminPage() {
                 onChange={(e) => setPForm({ ...pForm, name: e.target.value })}
                 className="px-3 py-2 text-base rounded-xl border border-stone-300"
               />
-              <input
-                type="text"
-                required
-                placeholder="Category (e.g. Silk Saree)"
-                value={pForm.category}
-                onChange={(e) => setPForm({ ...pForm, category: e.target.value })}
-                className="px-3 py-2 text-base rounded-xl border border-stone-300"
-              />
+              <div className="relative">
+                <select
+                  required
+                  value={pForm.category}
+                  onChange={(e) => setPForm({ ...pForm, category: e.target.value })}
+                  className="w-full appearance-none pl-3 pr-9 py-2 text-base rounded-xl border border-stone-300 bg-white cursor-pointer"
+                >
+                  {Array.from(
+                    new Set([
+                      "Silk Saree",
+                      "Salwar Suit",
+                      "Space Silk",
+                      "Bandhani Silk",
+                      "Party Wear",
+                      "Bridal Lehenga",
+                      "Kanjivaram Silk",
+                      "Khadi Raw Silk",
+                      "Organza & Tissue",
+                      ...(pForm.category ? [pForm.category] : []),
+                    ])
+                  ).map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-stone-500 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              </div>
               <input
                 type="number"
                 required
@@ -930,6 +949,9 @@ export default function AdminPage() {
                 {pForm.images.map((url, idx) => (
                   <div key={idx} className="relative w-16 h-20 rounded-lg overflow-hidden border">
                     <Image src={url} alt="" fill className="object-cover" />
+                    <span className="absolute top-0.5 left-0.5 bg-black/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                      #{idx + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() =>
@@ -947,28 +969,42 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Colour Variants & Stock */}
+            {/* Colour Variants */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-stone-800">Colour Variants &amp; Stock</p>
+                <p className="text-xs font-bold text-stone-800">Colour Variants</p>
                 <button
                   type="button"
-                  onClick={() =>
+                  disabled={pForm.colors.length >= Math.max(1, pForm.images.length)}
+                  onClick={() => {
+                    const used = new Set(pForm.colors.map((c) => c.imageIndex ?? 0));
+                    const nextIdx = pForm.images.findIndex((_, i) => !used.has(i));
                     setPForm({
                       ...pForm,
                       colors: [
                         ...pForm.colors,
-                        { name: "New Shade", hex: "#58111A", imageIndex: 0, sku: "", stock: 10 },
+                        {
+                          name: "New Shade",
+                          hex: "#58111A",
+                          imageIndex: nextIdx >= 0 ? nextIdx : 0,
+                          sku: "",
+                          stock: 100,
+                        },
                       ],
-                    })
+                    });
+                  }}
+                  title={
+                    pForm.colors.length >= Math.max(1, pForm.images.length)
+                      ? "Upload another colour photo first"
+                      : "Add another colour variant"
                   }
-                  className="text-xs font-semibold text-[#58111A] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#58111A] hover:underline disabled:opacity-40 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
                 >
                   + Add Colour
                 </button>
               </div>
               {pForm.colors.map((c, idx) => (
-                <div key={idx} className="grid grid-cols-5 gap-2 items-center">
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-6 gap-2 items-center">
                   <input
                     type="text"
                     placeholder="Colour Name"
@@ -978,7 +1014,7 @@ export default function AdminPage() {
                       next[idx] = { ...next[idx], name: e.target.value };
                       setPForm({ ...pForm, colors: next });
                     }}
-                    className="col-span-2 px-2.5 py-1.5 text-sm rounded-lg border border-stone-300"
+                    className="sm:col-span-2 px-2.5 py-1.5 text-sm rounded-lg border border-stone-300"
                   />
                   <input
                     type="color"
@@ -990,17 +1026,30 @@ export default function AdminPage() {
                     }}
                     className="h-9 w-full rounded border border-stone-300"
                   />
-                  <input
-                    type="number"
-                    placeholder="Stock"
-                    value={c.stock ?? 0}
-                    onChange={(e) => {
-                      const next = [...pForm.colors];
-                      next[idx] = { ...next[idx], stock: Number(e.target.value) };
-                      setPForm({ ...pForm, colors: next });
-                    }}
-                    className="px-2.5 py-1.5 text-sm rounded-lg border border-stone-300"
-                  />
+                  <div className="relative sm:col-span-2">
+                    <select
+                      value={c.imageIndex ?? 0}
+                      onChange={(e) => {
+                        const next = [...pForm.colors];
+                        next[idx] = { ...next[idx], imageIndex: Number(e.target.value) };
+                        setPForm({ ...pForm, colors: next });
+                      }}
+                      className="w-full appearance-none pl-2.5 pr-8 py-1.5 text-sm rounded-lg border border-stone-300 bg-white cursor-pointer"
+                    >
+                      {(pForm.images.length > 0 ? pForm.images : [""]).map((_, imgIdx) => {
+                        const usedByOther = pForm.colors.some(
+                          (other, oIdx) => oIdx !== idx && (other.imageIndex ?? 0) === imgIdx
+                        );
+                        return (
+                          <option key={imgIdx} value={imgIdx} disabled={usedByOther}>
+                            Photo #{imgIdx + 1}
+                            {usedByOther ? " (Used)" : ""}
+                          </option>
+                        );
+                      })}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-stone-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                  </div>
                   <button
                     type="button"
                     onClick={() =>
@@ -1009,7 +1058,7 @@ export default function AdminPage() {
                         colors: pForm.colors.filter((_, i) => i !== idx),
                       })
                     }
-                    className="p-1.5 text-stone-400 hover:text-red-600"
+                    className="p-1.5 text-stone-400 hover:text-red-600 justify-self-end"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

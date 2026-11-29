@@ -28,6 +28,7 @@ export default function Header({ onSelectProduct }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [allProducts, setAllProducts] = useState<SareeProduct[]>(PRODUCTS_DATA);
   const [searchResults, setSearchResults] = useState<SareeProduct[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -57,20 +58,39 @@ export default function Header({ onSelectProduct }: HeaderProps) {
     }
   }, [searchOpen]);
 
+  // Fetch live products from DB for search (fallback to static PRODUCTS_DATA)
+  useEffect(() => {
+    let active = true;
+    fetch("/api/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { products?: SareeProduct[] } | null) => {
+        if (active && data?.products && data.products.length > 0) {
+          setAllProducts(data.products);
+        }
+      })
+      .catch(() => {
+        // keep static fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (searchQuery.trim() === "") {
       setSearchResults([]);
     } else {
       const q = searchQuery.toLowerCase();
-      const filtered = PRODUCTS_DATA.filter(
+      const filtered = allProducts.filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
-          (p.fabric && p.fabric.toLowerCase().includes(q))
+          (p.fabric && p.fabric.toLowerCase().includes(q)) ||
+          (p.code && p.code.toLowerCase().includes(q))
       );
       setSearchResults(filtered);
     }
-  }, [searchQuery]);
+  }, [searchQuery, allProducts]);
 
 
 // Concise navigation links tailored to fit cleanly without overlapping
