@@ -13,7 +13,22 @@ function getMongoUri(): string {
   return uri;
 }
 
+function isCloudflareWorkersRuntime(): boolean {
+  return (
+    typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers"
+  );
+}
+
 export async function getMongoClient(): Promise<MongoClient> {
+  // Cloudflare Workers (workerd) forbids sharing TCP/socket I/O objects across request contexts.
+  if (isCloudflareWorkersRuntime()) {
+    const client = new MongoClient(getMongoUri(), {
+      maxPoolSize: 1,
+      serverSelectionTimeoutMS: 5000,
+    });
+    return client.connect();
+  }
+
   if (!globalThis._mongoClientPromise) {
     const client = new MongoClient(getMongoUri(), {
       maxPoolSize: 10,

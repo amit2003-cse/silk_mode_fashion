@@ -10,6 +10,10 @@
   },
   "vars": {
     "MONGODB_DB": "silkmodefashion",
-    "R2_PUBLIC_URL": "https://pub-e469e267b4b049eda6d26e83f2ebe5a7.r2.dev"
+    "R2_PUBLIC_URL": "https://pub-e469e267b4b049eda6d26e83f2ebe5a7.r2.dev",
+    "R2_BUCKET_NAME": "silkmode-products",
+    "R2_ENDPOINT": "https://d990b1ea43496c65a1b3780a1b7351d8.r2.cloudflarestorage.com",
+    "ADMIN_EMAIL": "silkmodefashion06@gmail.com",
+    "RESEND_FROM_EMAIL": "SilkMode Fashion <orders@silkmodefashion.in>"
   }
 }

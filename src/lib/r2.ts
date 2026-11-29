@@ -1,8 +1,6 @@
 import { S3Client, PutObjectCommand, HeadObjectCommand, ListBucketsCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-let cachedR2Client: S3Client | null = null;
-
 function getRequiredEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
@@ -12,17 +10,14 @@ function getRequiredEnv(name: string): string {
 }
 
 export function getR2Client(): S3Client {
-  if (!cachedR2Client) {
-    cachedR2Client = new S3Client({
-      region: "auto",
-      endpoint: getRequiredEnv("R2_ENDPOINT"),
-      credentials: {
-        accessKeyId: getRequiredEnv("R2_ACCESS_KEY_ID"),
-        secretAccessKey: getRequiredEnv("R2_SECRET_ACCESS_KEY"),
-      },
-    });
-  }
-  return cachedR2Client;
+  return new S3Client({
+    region: "auto",
+    endpoint: getRequiredEnv("R2_ENDPOINT"),
+    credentials: {
+      accessKeyId: getRequiredEnv("R2_ACCESS_KEY_ID"),
+      secretAccessKey: getRequiredEnv("R2_SECRET_ACCESS_KEY"),
+    },
+  });
 }
 
 export function getR2BucketName(): string {
