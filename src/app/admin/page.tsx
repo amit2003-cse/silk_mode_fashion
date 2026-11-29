@@ -6,8 +6,11 @@ import Link from "next/link";
 import {
   Archive,
   Check,
+  ChevronDown,
+  Download,
   Edit3,
   Loader2,
+  MapPin,
   Package,
   Plus,
   RotateCcw,
@@ -47,8 +50,28 @@ interface AdminOrder {
   customerName: string;
   customerPhone: string;
   customerEmail: string | null;
-  items: Array<{ name: string; colorName?: string; quantity: number }>;
+  shippingAddress?: {
+    label?: string;
+    fullName?: string;
+    phone?: string;
+    line1?: string;
+    line2?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  } | null;
+  items: Array<{
+    name: string;
+    code?: string;
+    colorName?: string;
+    priceAtPurchase?: number;
+    quantity: number;
+  }>;
+  subtotal?: number;
+  shippingFee?: number;
   totalAmount: number;
+  advanceAmount?: number | null;
+  codDueAmount?: number | null;
   paymentMethod: string;
   paymentStatus: string;
   orderStatus: string;
@@ -265,6 +288,171 @@ export default function AdminPage() {
     }
   };
 
+  const handleDownloadOrder = async (order: AdminOrder) => {
+    const { jsPDF } = await import("jspdf");
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    let y = 18;
+
+    // Header
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.setTextColor(88, 17, 26); // #58111A
+    doc.text("SILK MODE FASHION", 15, y);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(90, 90, 90);
+    doc.text("Surat, Gujarat | +91 7359345438", 15, y + 6);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(30, 30, 30);
+    doc.text(`Order ID: ${order.orderNumber}`, pageWidth - 15, y, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    doc.text(
+      `Date: ${new Date(order.createdAt).toLocaleDateString("en-IN")} | Status: ${order.orderStatus.toUpperCase()}`,
+      pageWidth - 15,
+      y + 6,
+      { align: "right" }
+    );
+
+    y += 12;
+    doc.setDrawColor(88, 17, 26);
+    doc.setLineWidth(0.6);
+    doc.line(15, y, pageWidth - 15, y);
+    y += 10;
+
+    // Customer & Delivery Address
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(88, 17, 26);
+    doc.text("DELIVER TO:", 15, y);
+    doc.text("PAYMENT & DISPATCH:", pageWidth / 2 + 5, y);
+    y += 6;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(30, 30, 30);
+
+    const addr = order.shippingAddress;
+    const addressLines = addr
+      ? [
+          `${addr.fullName || order.customerName} (+91 ${addr.phone || order.customerPhone})`,
+          addr.line1 || "",
+          addr.line2 || "",
+          `${addr.city || ""}, ${addr.state || ""} - ${addr.pincode || ""}`,
+          order.customerEmail ? `Email: ${order.customerEmail}` : "",
+        ].filter(Boolean)
+      : [order.customerName, `+91 ${order.customerPhone}`];
+
+    let leftY = y;
+    for (const line of addressLines) {
+      const wrapped = doc.splitTextToSize(line, pageWidth / 2 - 20);
+      doc.text(wrapped, 15, leftY);
+      leftY += wrapped.length * 5;
+    }
+
+    const subtotal = order.subtotal ?? order.totalAmount;
+    const shipping = order.shippingFee ?? 0;
+    const isCod = order.paymentMethod === "cod";
+    const codDue = order.codDueAmount ?? (isCod ? subtotal : 0);
+
+    const rightLines = [
+      `Method: ${order.paymentMethod.toUpperCase()} (${order.paymentStatus})`,
+      ...(isCod
+        ? [
+            `Advance Paid: Rs. ${(order.advanceAmount ?? shipping).toLocaleString("en-IN")}`,
+            `Collect on Delivery (COD): Rs. ${codDue.toLocaleString("en-IN")}`,
+          ]
+        : []),
+      order.courierName ? `Courier: ${order.courierName}` : "",
+      order.trackingNumber ? `Tracking #: ${order.trackingNumber}` : "",
+    ].filter(Boolean);
+
+    let rightY = y;
+    for (const line of rightLines) {
+      const wrapped = doc.splitTextToSize(line, pageWidth / 2 - 20);
+      doc.text(wrapped, pageWidth / 2 + 5, rightY);
+      rightY += wrapped.length * 5;
+    }
+
+    y = Math.max(leftY, rightY) + 8;
+
+    // Items Table Header
+    doc.setFillColor(88, 17, 26);
+    doc.rect(15, y, pageWidth - 30, 8, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text("#", 18, y + 5.5);
+    doc.text("Item", 28, y + 5.5);
+    doc.text("Qty", pageWidth - 52, y + 5.5, { align: "center" });
+    doc.text("Amount", pageWidth - 18, y + 5.5, { align: "right" });
+    y += 12;
+
+    // Items Rows
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(30, 30, 30);
+    (order.items || []).forEach((item, i) => {
+      if (y > 265) {
+        doc.addPage();
+        y = 20;
+      }
+      const details = [
+        item.name,
+        item.colorName ? `Shade: ${item.colorName}` : "",
+        item.code ? `Code: ${item.code}` : "",
+      ]
+        .filter(Boolean)
+        .join(" | ");
+      const wrappedName = doc.splitTextToSize(details, pageWidth - 95);
+      doc.text(String(i + 1), 18, y);
+      doc.text(wrappedName, 28, y);
+      doc.text(String(item.quantity), pageWidth - 52, y, { align: "center" });
+      const amtText =
+        typeof item.priceAtPurchase === "number"
+          ? `Rs. ${(item.priceAtPurchase * item.quantity).toLocaleString("en-IN")}`
+          : "-";
+      doc.text(amtText, pageWidth - 18, y, { align: "right" });
+
+      y += wrappedName.length * 5 + 3;
+      doc.setDrawColor(235, 235, 235);
+      doc.line(15, y - 1, pageWidth - 15, y - 1);
+      y += 3;
+    });
+
+    // Totals
+    y += 4;
+    doc.setFontSize(10);
+    doc.text(
+      `Subtotal (GST Included): Rs. ${subtotal.toLocaleString("en-IN")}`,
+      pageWidth - 15,
+      y,
+      { align: "right" }
+    );
+    y += 6;
+    doc.text(
+      `Shipping (Non-Refundable): Rs. ${shipping.toLocaleString("en-IN")}`,
+      pageWidth - 15,
+      y,
+      { align: "right" }
+    );
+    y += 7;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.setTextColor(88, 17, 26);
+    doc.text(
+      `Order Total: Rs. ${order.totalAmount.toLocaleString("en-IN")}`,
+      pageWidth - 15,
+      y,
+      { align: "right" }
+    );
+
+    doc.save(`${order.orderNumber}.pdf`);
+  };
+
   const handleUpdateReturn = async (ret: AdminReturn) => {
     const res = await fetch(`/api/admin/returns/${ret.id}`, {
       method: "PATCH",
@@ -462,19 +650,20 @@ export default function AdminPage() {
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-stone-600">Filter Status:</span>
-                  <select
-                    value={orderStatusFilter}
-                    onChange={(e) => setOrderStatusFilter(e.target.value)}
-                    className="px-3 py-2 text-base rounded-xl border border-stone-300 bg-white"
-                  >
-                    {["all", "placed", "confirmed", "packed", "shipped", "delivered", "cancelled"].map(
-                      (s) => (
+                  <div className="relative inline-block">
+                    <select
+                      value={orderStatusFilter}
+                      onChange={(e) => setOrderStatusFilter(e.target.value)}
+                      className="appearance-none pl-3.5 pr-9 py-2 text-base rounded-xl border border-stone-300 bg-white cursor-pointer"
+                    >
+                      {["all", "confirmed", "shipped", "delivered", "cancelled"].map((s) => (
                         <option key={s} value={s}>
                           {s.toUpperCase()}
                         </option>
-                      )
-                    )}
-                  </select>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-stone-500 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                  </div>
                 </div>
 
                 <div className="space-y-3">
@@ -483,63 +672,107 @@ export default function AdminPage() {
                       key={order.id}
                       className="bg-white border border-[#E8DEC8] rounded-2xl p-4 space-y-3"
                     >
-                      <div className="flex flex-wrap justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-start justify-between gap-2 text-xs">
                         <div>
                           <span className="font-bold text-stone-900">{order.orderNumber}</span> •{" "}
                           <span>{order.customerName}</span> ({order.customerPhone})
-                          <p className="text-[11px] text-stone-500">
-                            ₹{order.totalAmount.toLocaleString("en-IN")} •{" "}
+                          <p className="text-[11px] text-stone-500 mt-0.5">
+                            ₹{order.totalAmount.toLocaleString("en-IN")} (GST Incl.) •{" "}
                             {order.paymentMethod.toUpperCase()} ({order.paymentStatus})
+                            {order.paymentMethod === "cod" && typeof order.codDueAmount === "number" && (
+                              <span className="text-[#58111A] font-semibold">
+                                {" "}• Collect on Delivery: ₹{order.codDueAmount.toLocaleString("en-IN")}
+                              </span>
+                            )}
                           </p>
                         </div>
-                        <span className="text-[11px] text-stone-400">
-                          {new Date(order.createdAt).toLocaleDateString("en-IN")}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] text-stone-400">
+                            {new Date(order.createdAt).toLocaleDateString("en-IN")}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadOrder(order)}
+                            title={`Download ${order.orderNumber} details`}
+                            aria-label={`Download ${order.orderNumber} details`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DEC8] bg-[#FAF6F0] hover:bg-[#58111A] hover:text-white text-[#58111A] text-[11px] font-semibold transition cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>PDF</span>
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                        <select
-                          value={order.orderStatus}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setOrders((prev) =>
-                              prev.map((o, i) => (i === idx ? { ...o, orderStatus: val } : o))
-                            );
-                          }}
-                          className="px-3 py-2 text-base rounded-xl border border-stone-300 bg-white"
-                        >
-                          {["placed", "confirmed", "packed", "shipped", "delivered", "cancelled"].map(
-                            (s) => (
+                      {/* Customer Delivery Address & Ordered Items */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs bg-[#FAF6F0] border border-[#E8DEC8]/70 rounded-xl p-3">
+                        <div className="space-y-0.5">
+                          <p className="font-semibold text-[#58111A] flex items-center gap-1 text-[11px] uppercase tracking-wider">
+                            <MapPin className="w-3.5 h-3.5" /> Delivery Address
+                          </p>
+                          {order.shippingAddress ? (
+                            <p className="text-stone-700 leading-relaxed text-[11px]">
+                              <span className="font-semibold text-stone-900">
+                                {order.shippingAddress.fullName || order.customerName}
+                              </span>{" "}
+                              (+91 {order.shippingAddress.phone || order.customerPhone})
+                              <br />
+                              {order.shippingAddress.line1}
+                              {order.shippingAddress.line2 ? `, ${order.shippingAddress.line2}` : ""}
+                              <br />
+                              {order.shippingAddress.city}, {order.shippingAddress.state} -{" "}
+                              <strong>{order.shippingAddress.pincode}</strong>
+                            </p>
+                          ) : (
+                            <p className="text-stone-500 text-[11px]">Address not recorded</p>
+                          )}
+                        </div>
+
+                        <div className="space-y-0.5">
+                          <p className="font-semibold text-[#58111A] text-[11px] uppercase tracking-wider">
+                            Items ({order.items.length})
+                          </p>
+                          <ul className="space-y-0.5 text-[11px] text-stone-700">
+                            {order.items.map((item, itemIdx) => (
+                              <li key={itemIdx}>
+                                • <span className="font-medium text-stone-900">{item.name}</span>
+                                {item.colorName ? ` (${item.colorName})` : ""} × {item.quantity}
+                                {item.code ? ` [${item.code}]` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="relative">
+                          <select
+                            value={order.orderStatus}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setOrders((prev) =>
+                                prev.map((o, i) => (i === idx ? { ...o, orderStatus: val } : o))
+                              );
+                            }}
+                            className="w-full appearance-none pl-3.5 pr-9 py-2 text-base rounded-xl border border-stone-300 bg-white cursor-pointer"
+                          >
+                            {Array.from(
+                              new Set([
+                                ...(order.orderStatus === "placed" || order.orderStatus === "packed"
+                                  ? [order.orderStatus]
+                                  : []),
+                                "confirmed",
+                                "shipped",
+                                "delivered",
+                                "cancelled",
+                              ])
+                            ).map((s) => (
                               <option key={s} value={s}>
                                 {s.toUpperCase()}
                               </option>
-                            )
-                          )}
-                        </select>
-                        <input
-                          type="text"
-                          placeholder="Courier Name"
-                          value={order.courierName}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setOrders((prev) =>
-                              prev.map((o, i) => (i === idx ? { ...o, courierName: val } : o))
-                            );
-                          }}
-                          className="px-3 py-2 text-base rounded-xl border border-stone-300"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Tracking Number"
-                          value={order.trackingNumber}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setOrders((prev) =>
-                              prev.map((o, i) => (i === idx ? { ...o, trackingNumber: val } : o))
-                            );
-                          }}
-                          className="px-3 py-2 text-base rounded-xl border border-stone-300"
-                        />
+                            ))}
+                          </select>
+                          <ChevronDown className="w-4 h-4 text-stone-500 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                        </div>
                         <button
                           type="button"
                           onClick={() => handleUpdateOrder(order)}

@@ -3,10 +3,14 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { X, ShoppingBag, Plus, Minus, Trash2, Truck, ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 
 export default function CartDrawer() {
+  const router = useRouter();
+  const { user, openLoginModal } = useAuth();
   const {
     items,
     totalCount,
@@ -182,14 +186,21 @@ export default function CartDrawer() {
               </p>
             </div>
 
-            <Link
-              href="/checkout"
-              onClick={closeCart}
-              className="w-full flex items-center justify-center gap-2 bg-[#58111A] hover:bg-[#460D1B] text-white py-3 rounded-xl text-sm font-semibold shadow-md transition"
+            <button
+              type="button"
+              onClick={() => {
+                closeCart();
+                if (!user) {
+                  openLoginModal();
+                } else {
+                  router.push("/checkout");
+                }
+              }}
+              className="w-full flex items-center justify-center gap-2 bg-[#58111A] hover:bg-[#460D1B] text-white py-3 rounded-xl text-sm font-semibold shadow-md transition cursor-pointer"
             >
               <span>Proceed to Checkout</span>
               <ArrowRight className="w-4 h-4" />
-            </Link>
+            </button>
           </div>
         )}
       </aside>

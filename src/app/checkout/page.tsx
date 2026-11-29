@@ -82,6 +82,12 @@ function CheckoutContent() {
   }, [isBuyNow]);
 
   useEffect(() => {
+    if (!authLoading && !user) {
+      openLoginModal();
+    }
+  }, [authLoading, user, openLoginModal]);
+
+  useEffect(() => {
     if (user?.addresses && user.addresses.length > 0) {
       const def = user.addresses.find((a) => a.isDefault) || user.addresses[0];
       setSelectedAddressId(def.id);

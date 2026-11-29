@@ -57,7 +57,7 @@ function getVariantInfo(product: SareeProduct, colorName?: string) {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, openLoginModal } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const prevUserIdRef = useRef<string | null>(null);
@@ -222,9 +222,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // ignore
       }
+      if (!user) {
+        openLoginModal();
+        return;
+      }
       router.push("/checkout?mode=buy_now");
     },
-    [router]
+    [router, user, openLoginModal]
   );
 
   const updateQuantity = useCallback(
