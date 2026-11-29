@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Shipping & Delivery Policy | SilkMode Fashion",
   description:
-    "Shipping rates, free delivery threshold above ₹999, and dispatch timelines for SilkMode Fashion Surat.",
+    "Shipping rates (flat ₹149 non-refundable), COD advance policy, and dispatch timelines for SilkMode Fashion Surat.",
 };
 
 export default function ShippingPolicyPage() {
@@ -34,11 +34,19 @@ export default function ShippingPolicyPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong>Orders above ₹999:</strong> FREE All-India Shipping.
+                <strong>All Orders (Prepaid &amp; COD):</strong> Flat delivery charge of{" "}
+                <strong>₹149</strong> across India. This shipping fee is{" "}
+                <strong>non-refundable</strong>.
               </li>
               <li>
-                <strong>Orders of ₹999 and below:</strong> Fixed delivery charge of{" "}
-                <strong>₹99</strong>.
+                <strong>Cash on Delivery (COD) Advance:</strong> COD is available on orders up to{" "}
+                <strong>₹10,000</strong>. Customers must pay the{" "}
+                <strong>₹149 non-refundable shipping fee online</strong> in advance at checkout to
+                confirm a COD order; the remaining product amount is payable on delivery.
+              </li>
+              <li>
+                <strong>GST Included:</strong> All product selling prices displayed on our store
+                are inclusive of GST.
               </li>
             </ul>
           </section>

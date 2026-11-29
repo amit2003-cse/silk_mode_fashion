@@ -34,7 +34,7 @@ export default function BrandElegance() {
             At <strong className="text-stone-800">SilkMode Fashion</strong>, we bring you a carefully curated collection of authentic Surat designer sarees and bridal wear crafted for weddings, festivals, parties, and every special occasion. From luxurious fabrics to elegant craftsmanship, every saree is designed to celebrate the beauty of Indian tradition with a modern touch.
           </p>
           <p className="font-medium text-stone-800">
-            Enjoy <span className="font-bold text-[#58111A]">Free Shipping Across India</span>, <span className="font-bold text-[#58111A]">Cash on Delivery</span>, and shop with confidence from a brand trusted by <span className="font-bold text-[#58111A]">2 Lakh+ Happy Customers</span>.
+            Enjoy <span className="font-bold text-[#58111A]">Pan-India Insured Shipping</span>, <span className="font-bold text-[#58111A]">Cash on Delivery</span>, and shop with confidence from a brand trusted by <span className="font-bold text-[#58111A]">2 Lakh+ Happy Customers</span>.
           </p>
           <p>
             Explore our latest collections and find the perfect saree to make every moment unforgettable.

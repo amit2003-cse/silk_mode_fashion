@@ -46,13 +46,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
 
-    if (order.paymentStatus !== "paid") {
+    if (order.paymentStatus !== "paid" && order.paymentStatus !== "advance_paid") {
       const now = new Date();
+      const isCod = order.paymentMethod === "cod";
+      const nextPaymentStatus = isCod ? "advance_paid" : "paid";
       await ordersCol.updateOne(
         { _id: order._id },
         {
           $set: {
-            paymentStatus: "paid",
+            paymentStatus: nextPaymentStatus,
             razorpayPaymentId: rpPaymentId,
             orderStatus: "confirmed",
             updatedAt: now,
@@ -61,7 +63,9 @@ export async function POST(req: NextRequest) {
             statusHistory: {
               status: "confirmed",
               at: now,
-              note: "Razorpay payment verified",
+              note: isCod
+                ? "COD ₹149 shipping advance verified via Razorpay"
+                : "Razorpay payment verified",
             },
           } as never,
         }
@@ -74,7 +78,7 @@ export async function POST(req: NextRequest) {
       await notifyOrderConfirmed({
         orderNumber: order.orderNumber as string,
         totalAmount: order.totalAmount as number,
-        paymentMethod: "razorpay",
+        paymentMethod: isCod ? "cod" : "razorpay",
         customerPhone: (order.customerPhone as string) || session.phone,
         customerEmail: (order.customerEmail as string) || session.email,
         customerName: order.customerName as string,

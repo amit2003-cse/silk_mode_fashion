@@ -21,10 +21,6 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const freeShippingTarget = 1000; // Free above ₹999
-  const amountRemaining = Math.max(0, freeShippingTarget - subtotal);
-  const progressPercent = Math.min(100, Math.round((subtotal / freeShippingTarget) * 100));
-
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
@@ -51,28 +47,14 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        {/* Free Shipping Progress */}
+        {/* Shipping & GST Info Banner */}
         {items.length > 0 && (
-          <div className="px-5 py-3 bg-[#FAF6F0] border-b border-[#E8DEC8]">
-            <div className="flex items-center gap-2 text-xs text-stone-700 mb-1.5">
-              <Truck className="w-4 h-4 text-[#58111A] shrink-0" />
-              {amountRemaining === 0 ? (
-                <span className="font-semibold text-emerald-700">
-                  Yay! You unlocked FREE All-India Shipping!
-                </span>
-              ) : (
-                <span>
-                  Add <strong>₹{amountRemaining.toLocaleString("en-IN")}</strong> more for{" "}
-                  <strong>FREE Shipping</strong>
-                </span>
-              )}
-            </div>
-            <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#58111A] transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+          <div className="px-5 py-2.5 bg-[#FAF6F0] border-b border-[#E8DEC8] flex items-center gap-2 text-[11px] text-stone-700">
+            <Truck className="w-4 h-4 text-[#58111A] shrink-0" />
+            <span>
+              Flat <strong>₹149 All-India Shipping</strong> (Non-Refundable) •{" "}
+              <strong className="text-emerald-700">GST Included</strong>
+            </span>
           </div>
         )}
 
@@ -184,17 +166,20 @@ export default function CartDrawer() {
           <div className="p-5 bg-white border-t border-[#E8DEC8] space-y-3">
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between text-stone-600">
-                <span>Subtotal</span>
+                <span>Subtotal (GST Included)</span>
                 <span>₹{subtotal.toLocaleString("en-IN")}</span>
               </div>
               <div className="flex justify-between text-stone-600">
-                <span>Shipping</span>
+                <span>Shipping (Non-Refundable)</span>
                 <span>{shippingFee === 0 ? "FREE" : `₹${shippingFee}`}</span>
               </div>
               <div className="flex justify-between text-sm font-bold text-stone-900 pt-1.5 border-t border-stone-100">
                 <span>Total</span>
                 <span className="text-[#58111A]">₹{totalAmount.toLocaleString("en-IN")}</span>
               </div>
+              <p className="text-[10px] text-stone-500">
+                Inclusive of all taxes (GST). COD orders require ₹149 shipping advance online.
+              </p>
             </div>
 
             <Link

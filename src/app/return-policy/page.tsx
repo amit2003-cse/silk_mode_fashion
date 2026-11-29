@@ -57,12 +57,17 @@ export default function ReturnPolicyPage() {
               <li>Incorrect colour delivered compared to your ordered shade</li>
             </ul>
             <p>
-              To submit a return request, open your delivered order under{" "}
+              <strong>Mandatory 360° Unboxing Video:</strong> Customers must record a{" "}
+              <strong>360° uncut parcel unboxing video</strong> at the time of delivery (showing
+              the sealed package from all sides before opening). For return approval, please submit
+              your return request under{" "}
               <Link href="/orders" className="text-[#58111A] font-semibold underline">
                 My Orders
               </Link>{" "}
-              and upload <strong>1–3 clear proof photos</strong> showing the issue. Items must be
-              unused, unwashed, and in original packaging with tags intact.
+              with <strong>1–3 clear proof photos</strong> and send the{" "}
+              <strong>360° unboxing video along with your Order ID on WhatsApp (+91 7359345438)</strong>.
+              Return requests without a valid 360° unboxing video will not be approved. Items must
+              be unused, unwashed, and in original packaging with tags intact.
             </p>
           </section>
 
@@ -71,6 +76,12 @@ export default function ReturnPolicyPage() {
               3. Refund Processing
             </h2>
             <ul className="list-disc pl-5 space-y-1">
+              <li>
+                <strong>Non-Refundable Shipping Fee:</strong> The flat{" "}
+                <strong>₹149 shipping fee</strong> (including the ₹149 advance paid for COD orders)
+                is <strong>non-refundable</strong> on cancellations or returns. Only the product
+                amount is eligible for refund.
+              </li>
               <li>
                 <strong>Online Payments (Razorpay):</strong> Refunds for approved returns or
                 pre-shipment cancellations are credited back to the original payment method within{" "}

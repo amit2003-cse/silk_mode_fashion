@@ -76,15 +76,23 @@ export async function POST(
       order.paymentStatus === "paid" &&
       order.razorpayPaymentId
     ) {
+      const refundableAmount =
+        typeof order.subtotal === "number"
+          ? order.subtotal
+          : Math.max(0, (order.totalAmount as number) - ((order.shippingFee as number) || 0));
+
       try {
-        const refund = await initiateRazorpayRefund({
-          razorpayPaymentId: order.razorpayPaymentId as string,
-          amountInRupees: order.totalAmount as number,
-        });
+        const refund =
+          refundableAmount > 0
+            ? await initiateRazorpayRefund({
+                razorpayPaymentId: order.razorpayPaymentId as string,
+                amountInRupees: refundableAmount,
+              })
+            : null;
         nextPaymentStatus = refund ? "refunded" : "refund_pending";
         refundNote = refund
-          ? `Order cancelled. Refund ${refund.id} initiated via Razorpay.`
-          : "Order cancelled. Refund queued for processing.";
+          ? `Order cancelled. Product amount ₹${refundableAmount.toLocaleString("en-IN")} refund ${refund.id} initiated via Razorpay (shipping fee is non-refundable).`
+          : "Order cancelled. Refund queued for processing (shipping fee is non-refundable).";
       } catch (err) {
         console.error("Razorpay cancel refund error:", err);
         nextPaymentStatus = "refund_pending";

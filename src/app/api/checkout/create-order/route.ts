@@ -3,7 +3,6 @@ import { Db } from "mongodb";
 import { getDb } from "@/lib/db";
 import { getSessionUser, UserAddress } from "@/lib/auth";
 import { createRazorpayOrder } from "@/lib/razorpay";
-import { notifyOrderConfirmed } from "@/lib/notifications";
 import { mapDbProductToSaree } from "@/lib/products";
 
 interface CheckoutItemInput {
@@ -153,9 +152,11 @@ export async function POST(req: NextRequest) {
 
     // 2. Compute authoritative totals on server
     const subtotal = orderItems.reduce((sum, i) => sum + i.priceAtPurchase * i.quantity, 0);
-    // Business rule: Free shipping above ₹999; ₹99 fixed charge for ₹999 and below
-    const shippingFee = subtotal > 999 ? 0 : 99;
+    // Business rule: Flat ₹149 non-refundable shipping on all orders (COD & Online)
+    const shippingFee = 149;
     const totalAmount = subtotal + shippingFee;
+    const payableNow = paymentMethod === "cod" ? shippingFee : totalAmount;
+    const codDueAmount = paymentMethod === "cod" ? subtotal : 0;
 
     // Business rule: COD allowed up to ₹10,000
     if (paymentMethod === "cod" && totalAmount > 10000) {
@@ -182,29 +183,28 @@ export async function POST(req: NextRequest) {
       pincode: cleanPin,
     };
 
-    let razorpayOrderId: string | undefined;
-    if (paymentMethod === "razorpay") {
-      try {
-        const rpOrder = await createRazorpayOrder({
-          amountInRupees: totalAmount,
-          receipt: orderNumber,
-        });
-        razorpayOrderId = rpOrder.id;
-      } catch (err) {
-        await rollbackStock(db, decremented);
-        const isUnconfigured = err instanceof Error && err.message === "RAZORPAY_NOT_CONFIGURED";
-        return NextResponse.json(
-          {
-            error: isUnconfigured
-              ? "Online payment (Razorpay) is not configured yet. Please use Cash on Delivery (up to ₹10,000)."
-              : "Could not initiate payment gateway. Please try again.",
-          },
-          { status: isUnconfigured ? 503 : 502 }
-        );
-      }
+    // Both Razorpay (full amount) and COD (₹149 advance shipping) require Razorpay order creation
+    let razorpayOrderId: string;
+    try {
+      const rpOrder = await createRazorpayOrder({
+        amountInRupees: payableNow,
+        receipt: orderNumber,
+      });
+      razorpayOrderId = rpOrder.id;
+    } catch (err) {
+      await rollbackStock(db, decremented);
+      const isUnconfigured = err instanceof Error && err.message === "RAZORPAY_NOT_CONFIGURED";
+      return NextResponse.json(
+        {
+          error: isUnconfigured
+            ? "Online payment (Razorpay) is not configured yet. Please contact support."
+            : "Could not initiate payment gateway. Please try again.",
+        },
+        { status: isUnconfigured ? 503 : 502 }
+      );
     }
 
-    const initialStatus = paymentMethod === "cod" ? "confirmed" : "placed";
+    const initialStatus = "placed";
     const orderDoc = {
       orderNumber,
       userId: session.userId,
@@ -216,9 +216,11 @@ export async function POST(req: NextRequest) {
       subtotal,
       shippingFee,
       totalAmount,
+      advanceAmount: payableNow,
+      codDueAmount,
       paymentMethod,
       paymentStatus: "pending",
-      ...(razorpayOrderId ? { razorpayOrderId } : {}),
+      razorpayOrderId,
       orderStatus: initialStatus,
       mode: body.mode || "cart",
       statusHistory: [
@@ -227,7 +229,7 @@ export async function POST(req: NextRequest) {
           at: now,
           note:
             paymentMethod === "cod"
-              ? "COD order confirmed"
+              ? "COD order created, awaiting ₹149 advance shipping payment"
               : "Order created, awaiting Razorpay payment",
         },
       ],
@@ -237,27 +239,15 @@ export async function POST(req: NextRequest) {
 
     const inserted = await db.collection("orders").insertOne(orderDoc);
 
-    if (paymentMethod === "cod") {
-      if (body.mode !== "buy_now") {
-        await db.collection("carts").deleteOne({ userId: session.userId });
-      }
-      await notifyOrderConfirmed({
-        orderNumber,
-        totalAmount,
-        paymentMethod: "cod",
-        customerPhone: shippingAddress.phone,
-        customerEmail: session.email,
-        customerName: shippingAddress.fullName,
-      });
-    }
-
     return NextResponse.json({
       ok: true,
       orderId: inserted.insertedId.toString(),
       orderNumber,
       totalAmount,
+      payableNow,
+      codDueAmount,
       paymentMethod,
-      razorpayOrderId: razorpayOrderId ?? null,
+      razorpayOrderId,
       razorpayKeyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || null,
     });
   } catch (error) {

@@ -104,7 +104,10 @@ export async function POST(
       description,
       proofImages,
       status: "requested",
-      refundAmount: order.totalAmount,
+      refundAmount:
+        typeof order.subtotal === "number"
+          ? order.subtotal
+          : Math.max(0, (order.totalAmount as number) - ((order.shippingFee as number) || 0)),
       paymentMethod: order.paymentMethod,
       ...(refundUpiOrBank ? { refundDetails: refundUpiOrBank } : {}),
       createdAt: now,

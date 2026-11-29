@@ -59,12 +59,17 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
-    if (eventType === "payment.captured" && order.paymentStatus !== "paid") {
+    if (
+      eventType === "payment.captured" &&
+      order.paymentStatus !== "paid" &&
+      order.paymentStatus !== "advance_paid"
+    ) {
+      const isCod = order.paymentMethod === "cod";
       await ordersCol.updateOne(
         { _id: order._id },
         {
           $set: {
-            paymentStatus: "paid",
+            paymentStatus: isCod ? "advance_paid" : "paid",
             razorpayPaymentId: rpPaymentId,
             orderStatus: "confirmed",
             updatedAt: now,
@@ -73,7 +78,9 @@ export async function POST(req: NextRequest) {
             statusHistory: {
               status: "confirmed",
               at: now,
-              note: "Confirmed via Razorpay webhook",
+              note: isCod
+                ? "COD ₹149 shipping advance confirmed via Razorpay webhook"
+                : "Confirmed via Razorpay webhook",
             },
           } as never,
         }
@@ -82,7 +89,7 @@ export async function POST(req: NextRequest) {
       await notifyOrderConfirmed({
         orderNumber: order.orderNumber as string,
         totalAmount: order.totalAmount as number,
-        paymentMethod: "razorpay",
+        paymentMethod: isCod ? "cod" : "razorpay",
         customerPhone: order.customerPhone as string,
         customerEmail: order.customerEmail as string,
         customerName: order.customerName as string,

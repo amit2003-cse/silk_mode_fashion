@@ -312,11 +312,11 @@ export default function OrderDetailPage() {
               </div>
               <div className="pt-3 border-t border-stone-200 text-xs space-y-1">
                 <div className="flex justify-between text-stone-600">
-                  <span>Subtotal</span>
+                  <span>Subtotal (GST Included)</span>
                   <span>₹{order.subtotal.toLocaleString("en-IN")}</span>
                 </div>
                 <div className="flex justify-between text-stone-600">
-                  <span>Shipping</span>
+                  <span>Shipping (Non-Refundable)</span>
                   <span>{order.shippingFee === 0 ? "FREE" : `₹${order.shippingFee}`}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold text-stone-900 pt-1">
@@ -419,6 +419,26 @@ export default function OrderDetailPage() {
 
                 {showReturnForm && (
                   <form onSubmit={handleSubmitReturn} className="space-y-3 pt-2">
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1">
+                      <p className="font-bold">360° Unboxing Video Required on WhatsApp</p>
+                      <p>
+                        To approve your return, please send a{" "}
+                        <strong>360° uncut parcel unboxing video</strong> (recorded at delivery
+                        before opening the seal) along with your Order ID{" "}
+                        <strong>{order.orderNumber}</strong> to our WhatsApp:{" "}
+                        <a
+                          href={`https://wa.me/917359345438?text=${encodeURIComponent(
+                            `Namaste! Sharing 360° unboxing video for Return Request of Order ID: ${order.orderNumber}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold underline text-[#58111A]"
+                        >
+                          +91 7359345438
+                        </a>
+                        .
+                      </p>
+                    </div>
                     <div>
                       <label className="block text-xs font-medium text-stone-700 mb-1">
                         Issue Type

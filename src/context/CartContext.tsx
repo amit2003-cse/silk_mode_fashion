@@ -271,8 +271,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { totalCount, subtotal, shippingFee, totalAmount } = useMemo(() => {
     const count = items.reduce((sum, i) => sum + i.quantity, 0);
     const sub = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    // Business rule: Free shipping above ₹999; ₹99 fixed charge for ₹999 and below
-    const ship = sub === 0 || sub > 999 ? 0 : 99;
+    // Business rule: Flat ₹149 non-refundable shipping on all orders
+    const ship = sub === 0 ? 0 : 149;
     return {
       totalCount: count,
       subtotal: sub,
