@@ -112,6 +112,10 @@ export async function POST(req: NextRequest) {
         customerPhone: pending.customerPhone as string,
         customerEmail: pending.customerEmail as string,
         customerName: pending.customerName as string,
+        advanceAmount: pending.advanceAmount as number,
+        codDueAmount: pending.codDueAmount as number,
+        shippingAddress: pending.shippingAddress as never,
+        items: pending.items as never,
       });
     } else if (eventType === "payment.failed") {
       await pendingCol.deleteOne({ razorpayOrderId: rpOrderId });

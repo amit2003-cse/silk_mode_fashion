@@ -114,6 +114,10 @@ export async function POST(req: NextRequest) {
       customerPhone: (pending.customerPhone as string) || session.phone,
       customerEmail: (pending.customerEmail as string) || session.email,
       customerName: pending.customerName as string,
+      advanceAmount: pending.advanceAmount as number,
+      codDueAmount: pending.codDueAmount as number,
+      shippingAddress: pending.shippingAddress as never,
+      items: pending.items as never,
     });
 
     return NextResponse.json({

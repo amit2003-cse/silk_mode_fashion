@@ -36,7 +36,7 @@ export async function sendEmailNotification(params: {
 
   const from = process.env.RESEND_FROM_EMAIL || "SilkMode Fashion <orders@silkmodefashion.in>";
   try {
-    await fetch("https://api.resend.com/emails", {
+    const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -49,6 +49,10 @@ export async function sendEmailNotification(params: {
         html: params.html,
       }),
     });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.error(`Resend email failed (${res.status}):`, errText);
+    }
   } catch (err) {
     console.error("Email notification error:", err);
   }
@@ -61,6 +65,24 @@ export async function notifyOrderConfirmed(order: {
   customerPhone?: string;
   customerEmail?: string;
   customerName?: string;
+  advanceAmount?: number;
+  codDueAmount?: number;
+  shippingAddress?: {
+    fullName?: string;
+    phone?: string;
+    line1?: string;
+    line2?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  };
+  items?: Array<{
+    name: string;
+    code?: string;
+    colorName?: string;
+    quantity: number;
+    priceAtPurchase: number;
+  }>;
 }): Promise<void> {
   const smsMsg = `Namaste ${order.customerName || "Customer"}! Your SilkMode Fashion order ${order.orderNumber} (Rs.${order.totalAmount.toLocaleString("en-IN")}, ${order.paymentMethod.toUpperCase()}) is confirmed. Thank you for shopping with us!`;
 
@@ -70,9 +92,38 @@ export async function notifyOrderConfirmed(order: {
       <p>Namaste ${order.customerName || "Valued Customer"},</p>
       <p>Thank you for your order with <strong>SilkMode Fashion, Surat</strong>.</p>
       <p><strong>Order Number:</strong> ${order.orderNumber}<br/>
-         <strong>Amount:</strong> ₹${order.totalAmount.toLocaleString("en-IN")}<br/>
+         <strong>Amount:</strong> ₹${order.totalAmount.toLocaleString("en-IN")} (GST Included)<br/>
          <strong>Payment Method:</strong> ${order.paymentMethod.toUpperCase()}</p>
       <p style="color: #666; font-size: 13px;">We will notify you again once your handcrafted parcel is shipped.</p>
+    </div>
+  `;
+
+  const adminEmail = (process.env.ADMIN_EMAIL || "silkmodefashion06@gmail.com").trim();
+  const addr = order.shippingAddress;
+  const addrHtml = addr
+    ? `${addr.fullName || order.customerName || ""} (+91 ${addr.phone || order.customerPhone || ""})<br/>${addr.line1 || ""}${addr.line2 ? `, ${addr.line2}` : ""}<br/>${addr.city || ""}, ${addr.state || ""} - <strong>${addr.pincode || ""}</strong>`
+    : `${order.customerName || ""} (+91 ${order.customerPhone || ""})`;
+
+  const itemsHtml = (order.items || [])
+    .map(
+      (i) =>
+        `<li><strong>${i.name}</strong>${i.colorName ? ` (${i.colorName})` : ""}${i.code ? ` [${i.code}]` : ""} × ${i.quantity} — ₹${(i.priceAtPurchase * i.quantity).toLocaleString("en-IN")}</li>`
+    )
+    .join("");
+
+  const isCod = order.paymentMethod.toLowerCase() === "cod";
+  const adminHtml = `
+    <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; border: 1px solid #e8dec8; border-radius: 12px;">
+      <h2 style="color: #58111A; margin-top: 0;">New Order Received — ${order.orderNumber}</h2>
+      <p><strong>Customer:</strong> ${order.customerName || "Customer"} (+91 ${order.customerPhone || ""})<br/>
+         ${order.customerEmail ? `<strong>Email:</strong> ${order.customerEmail}<br/>` : ""}
+         <strong>Order Total:</strong> ₹${order.totalAmount.toLocaleString("en-IN")} (GST Included)<br/>
+         <strong>Payment:</strong> ${order.paymentMethod.toUpperCase()}${isCod && typeof order.codDueAmount === "number" ? ` (Advance Paid: ₹${(order.advanceAmount ?? 149).toLocaleString("en-IN")} • Collect on Delivery: ₹${order.codDueAmount.toLocaleString("en-IN")})` : " (Paid)"}</p>
+      <div style="background: #faf6f0; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 13px;">
+        <strong style="color: #58111A;">Delivery Address:</strong><br/>
+        ${addrHtml}
+      </div>
+      ${itemsHtml ? `<div style="font-size: 13px;"><strong style="color: #58111A;">Items:</strong><ul>${itemsHtml}</ul></div>` : ""}
     </div>
   `;
 
@@ -82,6 +133,11 @@ export async function notifyOrderConfirmed(order: {
       to: order.customerEmail,
       subject: `Order Confirmed: ${order.orderNumber} | SilkMode Fashion`,
       html: emailHtml,
+    }),
+    sendEmailNotification({
+      to: adminEmail,
+      subject: `New Order: ${order.orderNumber} (₹${order.totalAmount.toLocaleString("en-IN")}) | SilkMode Admin`,
+      html: adminHtml,
     }),
   ]);
 }
