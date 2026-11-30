@@ -3607,7 +3607,7 @@ export const PRODUCTS_DATA: SareeProduct[] = [
     trending: true,
     featured: true,
     inStock: true,
-  },,
+  },
   {
     id: 'sm-geo-115',
     slug: 'star-georgette-elephant-motif-moti-border-saree-115',
