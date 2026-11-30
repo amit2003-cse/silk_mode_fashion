@@ -344,14 +344,6 @@ export default function ProductDetailClient({
                 ))}
               </div>
             )}
-
-            {/* Direct Manufacturer Tag */}
-            <div className="bg-amber-50/70 border border-amber-200/60 rounded-xl p-3 flex items-center space-x-3 text-xs text-amber-900">
-              <Sparkles className="w-4 h-4 text-amber-700 shrink-0" />
-              <p>
-                <strong>Direct Surat Manufacturer Price:</strong> Crafted in Surat textile hub with zero retail markup. Free all-India insured shipping on prepaid inquiries.
-              </p>
-            </div>
           </div>
 
           {/* ================= RIGHT COLUMN: PRODUCT INFO & ORDERING ================= */}

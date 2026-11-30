@@ -77,7 +77,7 @@ export default function MobileBottomNav() {
             {/* Bottom Direct Wholesale Note */}
             <div className="mt-4 pt-3 border-t border-stone-100 text-center">
               <p className="text-[11px] text-stone-500">
-                Direct Surat Manufacturer Price • Free All-India Shipping
+                Direct Surat Manufacturer Price • Pan-India Insured Shipping
               </p>
             </div>
           </div>
