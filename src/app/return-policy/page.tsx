@@ -53,10 +53,7 @@ export default function ReturnPolicyPage() {
               <li>Incorrect colour delivered compared to your ordered shade</li>
             </ul>
             <p>
-              <strong>Mandatory 360° Unboxing Video:</strong> Customers must record a{" "}
-              <strong>360° uncut parcel unboxing video</strong> at the time of delivery (showing
-              the sealed package from all sides before opening). To request a return, please message
-              us directly on{" "}
+              To request a return, please message us directly on{" "}
               <a
                 href="https://wa.me/917359345438"
                 target="_blank"
@@ -65,9 +62,27 @@ export default function ReturnPolicyPage() {
               >
                 WhatsApp (+91 7359345438)
               </a>{" "}
-              with your <strong>Order ID and 360° unboxing video</strong>. Return requests without
-              a valid 360° unboxing video will not be approved. Items must be unused, unwashed, and
-              in original packaging with tags intact.
+              with your <strong>Order ID</strong> and the following{" "}
+              <strong>4 mandatory proofs</strong>:
+            </p>
+            <ol className="list-decimal pl-5 space-y-1">
+              <li>
+                <strong>Unboxing Video</strong> (360° uncut, full parcel opening process from
+                sealed package).
+              </li>
+              <li>
+                <strong>Product Images</strong> (clear, multiple angles showing defect/damage).
+              </li>
+              <li>
+                <strong>Parcel Image</strong> (outer package condition).
+              </li>
+              <li>
+                <strong>Shipping Label Image</strong> (with visible details).
+              </li>
+            </ol>
+            <p>
+              Return requests without these valid proofs will not be approved. Items must be
+              unused, unwashed, and in original packaging with tags intact.
             </p>
           </section>
 

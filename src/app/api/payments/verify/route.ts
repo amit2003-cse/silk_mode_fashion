@@ -37,58 +37,89 @@ export async function POST(req: NextRequest) {
 
     const db = await getDb();
     const ordersCol = db.collection("orders");
-    const order = await ordersCol.findOne({
+
+    // 1. Check if order already created (e.g. via webhook or retry)
+    const existingOrder = await ordersCol.findOne({
       razorpayOrderId: rpOrderId,
       userId: session.userId,
     });
 
-    if (!order) {
-      return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    }
-
-    if (order.paymentStatus !== "paid" && order.paymentStatus !== "advance_paid") {
-      const now = new Date();
-      const isCod = order.paymentMethod === "cod";
-      const nextPaymentStatus = isCod ? "advance_paid" : "paid";
-      await ordersCol.updateOne(
-        { _id: order._id },
-        {
-          $set: {
-            paymentStatus: nextPaymentStatus,
-            razorpayPaymentId: rpPaymentId,
-            orderStatus: "confirmed",
-            updatedAt: now,
-          },
-          $push: {
-            statusHistory: {
-              status: "confirmed",
-              at: now,
-              note: isCod
-                ? "COD ₹149 shipping advance verified via Razorpay"
-                : "Razorpay payment verified",
-            },
-          } as never,
-        }
-      );
-
-      if (order.mode !== "buy_now") {
-        await db.collection("carts").deleteOne({ userId: session.userId });
-      }
-
-      await notifyOrderConfirmed({
-        orderNumber: order.orderNumber as string,
-        totalAmount: order.totalAmount as number,
-        paymentMethod: isCod ? "cod" : "razorpay",
-        customerPhone: (order.customerPhone as string) || session.phone,
-        customerEmail: (order.customerEmail as string) || session.email,
-        customerName: order.customerName as string,
+    if (existingOrder) {
+      return NextResponse.json({
+        ok: true,
+        orderNumber: existingOrder.orderNumber,
+        orderId: existingOrder._id.toString(),
       });
     }
 
+    // 2. Find pending checkout session
+    const pendingCol = db.collection("pending_checkouts");
+    const pending = await pendingCol.findOne({
+      razorpayOrderId: rpOrderId,
+      userId: session.userId,
+    });
+
+    if (!pending) {
+      return NextResponse.json({ error: "Order session not found." }, { status: 404 });
+    }
+
+    const now = new Date();
+    const isCod = pending.paymentMethod === "cod";
+    const nextPaymentStatus = isCod ? "advance_paid" : "paid";
+
+    const orderDoc = {
+      orderNumber: pending.orderNumber,
+      userId: pending.userId,
+      customerEmail: pending.customerEmail ?? null,
+      customerPhone: pending.customerPhone,
+      customerName: pending.customerName,
+      items: pending.items,
+      shippingAddress: pending.shippingAddress,
+      subtotal: pending.subtotal,
+      shippingFee: pending.shippingFee,
+      totalAmount: pending.totalAmount,
+      advanceAmount: pending.advanceAmount,
+      codDueAmount: pending.codDueAmount,
+      paymentMethod: pending.paymentMethod,
+      paymentStatus: nextPaymentStatus,
+      razorpayOrderId: rpOrderId,
+      razorpayPaymentId: rpPaymentId,
+      orderStatus: "confirmed",
+      mode: pending.mode || "cart",
+      statusHistory: [
+        {
+          status: "confirmed",
+          at: now,
+          note: isCod
+            ? "COD ₹149 shipping advance verified via Razorpay"
+            : "Razorpay payment verified",
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const inserted = await ordersCol.insertOne(orderDoc);
+
+    // Clean up pending checkout & cart
+    await pendingCol.deleteOne({ _id: pending._id });
+    if (pending.mode !== "buy_now") {
+      await db.collection("carts").deleteOne({ userId: session.userId });
+    }
+
+    await notifyOrderConfirmed({
+      orderNumber: pending.orderNumber as string,
+      totalAmount: pending.totalAmount as number,
+      paymentMethod: isCod ? "cod" : "razorpay",
+      customerPhone: (pending.customerPhone as string) || session.phone,
+      customerEmail: (pending.customerEmail as string) || session.email,
+      customerName: pending.customerName as string,
+    });
+
     return NextResponse.json({
       ok: true,
-      orderNumber: order.orderNumber,
-      orderId: order._id.toString(),
+      orderNumber: pending.orderNumber,
+      orderId: inserted.insertedId.toString(),
     });
   } catch (error) {
     console.error("Payment verify error:", error);

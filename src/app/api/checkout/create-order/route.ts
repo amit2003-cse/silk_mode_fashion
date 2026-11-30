@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Db } from "mongodb";
 import { getDb } from "@/lib/db";
 import { getSessionUser, UserAddress } from "@/lib/auth";
 import { createRazorpayOrder } from "@/lib/razorpay";
@@ -20,24 +19,6 @@ interface OrderItemSnapshot {
   priceAtPurchase: number;
   quantity: number;
   image: string;
-}
-
-interface DecrementedItem {
-  slug: string;
-  colorName?: string;
-  quantity: number;
-}
-
-async function rollbackStock(db: Db, decremented: DecrementedItem[]) {
-  const productsCol = db.collection("products");
-  for (const item of decremented) {
-    if (item.colorName) {
-      await productsCol.updateOne(
-        { slug: item.slug, "colors.name": item.colorName },
-        { $inc: { "colors.$.stock": item.quantity } }
-      );
-    }
-  }
 }
 
 function generateOrderNumber(): string {
@@ -86,10 +67,9 @@ export async function POST(req: NextRequest) {
 
     const db = await getDb();
     const productsCol = db.collection("products");
-    const decremented: DecrementedItem[] = [];
     const orderItems: OrderItemSnapshot[] = [];
 
-    // 1. Validate & atomically decrement stock per item/colour
+    // 1. Validate products & build authoritative item snapshots (do not decrement stock until payment is verified)
     for (const input of itemsInput) {
       const qty = Math.max(1, Math.min(20, Math.floor(input.quantity || 1)));
       const productDoc = await productsCol.findOne({
@@ -98,7 +78,6 @@ export async function POST(req: NextRequest) {
       });
 
       if (!productDoc) {
-        await rollbackStock(db, decremented);
         return NextResponse.json(
           { error: `Product "${input.slug}" is no longer available.` },
           { status: 404 }
@@ -109,33 +88,6 @@ export async function POST(req: NextRequest) {
       const targetColor =
         (input.colorName ? saree.colors?.find((c) => c.name === input.colorName) : undefined) ||
         saree.colors?.[0];
-
-      if (targetColor) {
-        const updated = await productsCol.findOneAndUpdate(
-          {
-            slug: saree.slug,
-            isActive: { $ne: false },
-            colors: {
-              $elemMatch: {
-                name: targetColor.name,
-                stock: { $gte: qty },
-              },
-            },
-          },
-          { $inc: { "colors.$.stock": -qty } }
-        );
-
-        if (!updated) {
-          await rollbackStock(db, decremented);
-          return NextResponse.json(
-            {
-              error: `Insufficient stock for "${saree.name}" (${targetColor.name}).`,
-            },
-            { status: 409 }
-          );
-        }
-        decremented.push({ slug: saree.slug, colorName: targetColor.name, quantity: qty });
-      }
 
       const imgIdx = targetColor?.imageIndex ?? 0;
       orderItems.push({
@@ -152,15 +104,12 @@ export async function POST(req: NextRequest) {
 
     // 2. Compute authoritative totals on server
     const subtotal = orderItems.reduce((sum, i) => sum + i.priceAtPurchase * i.quantity, 0);
-    // Business rule: Flat ₹149 non-refundable shipping on all orders (COD & Online)
     const shippingFee = 149;
     const totalAmount = subtotal + shippingFee;
     const payableNow = paymentMethod === "cod" ? shippingFee : totalAmount;
     const codDueAmount = paymentMethod === "cod" ? subtotal : 0;
 
-    // Business rule: COD allowed up to ₹10,000
     if (paymentMethod === "cod" && totalAmount > 10000) {
-      await rollbackStock(db, decremented);
       return NextResponse.json(
         {
           error:
@@ -183,7 +132,6 @@ export async function POST(req: NextRequest) {
       pincode: cleanPin,
     };
 
-    // Both Razorpay (full amount) and COD (₹149 advance shipping) require Razorpay order creation
     let razorpayOrderId: string;
     try {
       const rpOrder = await createRazorpayOrder({
@@ -192,7 +140,6 @@ export async function POST(req: NextRequest) {
       });
       razorpayOrderId = rpOrder.id;
     } catch (err) {
-      await rollbackStock(db, decremented);
       const isUnconfigured = err instanceof Error && err.message === "RAZORPAY_NOT_CONFIGURED";
       return NextResponse.json(
         {
@@ -204,9 +151,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const initialStatus = "placed";
-    const orderDoc = {
+    // Save temporary pending checkout (Order is ONLY created in `orders` after payment verification)
+    await db.collection("pending_checkouts").insertOne({
       orderNumber,
+      razorpayOrderId,
       userId: session.userId,
       customerEmail: session.email ?? null,
       customerPhone: session.phone ?? cleanPhone,
@@ -219,29 +167,13 @@ export async function POST(req: NextRequest) {
       advanceAmount: payableNow,
       codDueAmount,
       paymentMethod,
-      paymentStatus: "pending",
-      razorpayOrderId,
-      orderStatus: initialStatus,
       mode: body.mode || "cart",
-      statusHistory: [
-        {
-          status: initialStatus,
-          at: now,
-          note:
-            paymentMethod === "cod"
-              ? "COD order created, awaiting ₹149 advance shipping payment"
-              : "Order created, awaiting Razorpay payment",
-        },
-      ],
       createdAt: now,
-      updatedAt: now,
-    };
-
-    const inserted = await db.collection("orders").insertOne(orderDoc);
+      expiresAt: new Date(now.getTime() + 60 * 60 * 1000), // 1 hour TTL
+    });
 
     return NextResponse.json({
       ok: true,
-      orderId: inserted.insertedId.toString(),
       orderNumber,
       totalAmount,
       payableNow,

@@ -7,7 +7,10 @@ export async function GET(req: NextRequest) {
   if (errorResponse) return errorResponse;
 
   const statusFilter = req.nextUrl.searchParams.get("status")?.trim();
-  const query = statusFilter && statusFilter !== "all" ? { orderStatus: statusFilter } : {};
+  const query = {
+    paymentStatus: { $in: ["paid", "advance_paid", "refunded", "refund_pending"] },
+    ...(statusFilter && statusFilter !== "all" ? { orderStatus: statusFilter } : {}),
+  };
 
   const db = await getDb();
   const docs = await db

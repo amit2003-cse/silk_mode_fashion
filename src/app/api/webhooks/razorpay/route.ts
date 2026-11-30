@@ -53,79 +53,68 @@ export async function POST(req: NextRequest) {
     }
 
     const ordersCol = db.collection("orders");
-    const order = await ordersCol.findOne({ razorpayOrderId: rpOrderId });
-    if (!order) {
-      return NextResponse.json({ ok: true });
-    }
-
+    const pendingCol = db.collection("pending_checkouts");
     const now = new Date();
-    if (
-      eventType === "payment.captured" &&
-      order.paymentStatus !== "paid" &&
-      order.paymentStatus !== "advance_paid"
-    ) {
-      const isCod = order.paymentMethod === "cod";
-      await ordersCol.updateOne(
-        { _id: order._id },
-        {
-          $set: {
-            paymentStatus: isCod ? "advance_paid" : "paid",
-            razorpayPaymentId: rpPaymentId,
-            orderStatus: "confirmed",
-            updatedAt: now,
+
+    if (eventType === "payment.captured") {
+      const existingOrder = await ordersCol.findOne({ razorpayOrderId: rpOrderId });
+      if (existingOrder) {
+        return NextResponse.json({ ok: true });
+      }
+
+      const pending = await pendingCol.findOne({ razorpayOrderId: rpOrderId });
+      if (!pending) {
+        return NextResponse.json({ ok: true });
+      }
+
+      const isCod = pending.paymentMethod === "cod";
+      await ordersCol.insertOne({
+        orderNumber: pending.orderNumber,
+        userId: pending.userId,
+        customerEmail: pending.customerEmail ?? null,
+        customerPhone: pending.customerPhone,
+        customerName: pending.customerName,
+        items: pending.items,
+        shippingAddress: pending.shippingAddress,
+        subtotal: pending.subtotal,
+        shippingFee: pending.shippingFee,
+        totalAmount: pending.totalAmount,
+        advanceAmount: pending.advanceAmount,
+        codDueAmount: pending.codDueAmount,
+        paymentMethod: pending.paymentMethod,
+        paymentStatus: isCod ? "advance_paid" : "paid",
+        razorpayOrderId: rpOrderId,
+        razorpayPaymentId: rpPaymentId,
+        orderStatus: "confirmed",
+        mode: pending.mode || "cart",
+        statusHistory: [
+          {
+            status: "confirmed",
+            at: now,
+            note: isCod
+              ? "COD ₹149 shipping advance confirmed via Razorpay webhook"
+              : "Confirmed via Razorpay webhook",
           },
-          $push: {
-            statusHistory: {
-              status: "confirmed",
-              at: now,
-              note: isCod
-                ? "COD ₹149 shipping advance confirmed via Razorpay webhook"
-                : "Confirmed via Razorpay webhook",
-            },
-          } as never,
-        }
-      );
+        ],
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      await pendingCol.deleteOne({ _id: pending._id });
+      if (pending.mode !== "buy_now") {
+        await db.collection("carts").deleteOne({ userId: pending.userId });
+      }
 
       await notifyOrderConfirmed({
-        orderNumber: order.orderNumber as string,
-        totalAmount: order.totalAmount as number,
+        orderNumber: pending.orderNumber as string,
+        totalAmount: pending.totalAmount as number,
         paymentMethod: isCod ? "cod" : "razorpay",
-        customerPhone: order.customerPhone as string,
-        customerEmail: order.customerEmail as string,
-        customerName: order.customerName as string,
+        customerPhone: pending.customerPhone as string,
+        customerEmail: pending.customerEmail as string,
+        customerName: pending.customerName as string,
       });
-    } else if (eventType === "payment.failed" && order.paymentStatus === "pending") {
-      await ordersCol.updateOne(
-        { _id: order._id },
-        {
-          $set: {
-            paymentStatus: "failed",
-            orderStatus: "cancelled",
-            cancelledAt: now,
-            cancelReason: "Payment failed",
-            updatedAt: now,
-          },
-          $push: {
-            statusHistory: {
-              status: "cancelled",
-              at: now,
-              note: "Razorpay payment failed",
-            },
-          } as never,
-        }
-      );
-
-      // Restore stock
-      const productsCol = db.collection("products");
-      const items = (order.items as Array<{ slug: string; colorName?: string; quantity: number }>) ?? [];
-      for (const item of items) {
-        if (item.colorName) {
-          await productsCol.updateOne(
-            { slug: item.slug, "colors.name": item.colorName },
-            { $inc: { "colors.$.stock": item.quantity } }
-          );
-        }
-      }
+    } else if (eventType === "payment.failed") {
+      await pendingCol.deleteOne({ razorpayOrderId: rpOrderId });
     }
 
     return NextResponse.json({ ok: true });

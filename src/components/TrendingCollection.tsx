@@ -13,7 +13,7 @@ interface TrendingCollectionProps {
 // 5 Curated Top-Tier Best Products
 const CURATED_IDS = [
   "sm-kan-01", // Designed Kanjivaram Rich Tissue Embroidery
-  "sm-geo-19", // Pure Viscose Georgette with Patola Checks & Jarkan Mirror
+  "sm-geo-03", // Georgette Blooming Heavy Embroidery & Real Jarkan Work Saree
   "sm-msl-29", // Elegant Muslin Suit Set with Delicate Aari Embroidery
   "sm-ban-43", // Soft Banarasi Silk Saree with Self Weaving Motifs
   "sm-spc-51", // Space Silk Saree with Sparkling Jarkhan Work

@@ -199,6 +199,11 @@ function CheckoutContent() {
           contact: chosenAddress.phone,
         },
         theme: { color: "#58111A" },
+        modal: {
+          ondismiss: () => {
+            setError("Payment was cancelled. No order was placed.");
+          },
+        },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;

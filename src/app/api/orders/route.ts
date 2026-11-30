@@ -11,7 +11,10 @@ export async function GET() {
   const db = await getDb();
   const docs = await db
     .collection("orders")
-    .find({ userId: session.userId })
+    .find({
+      userId: session.userId,
+      paymentStatus: { $in: ["paid", "advance_paid", "refunded", "refund_pending"] },
+    })
     .sort({ createdAt: -1 })
     .limit(50)
     .toArray();
