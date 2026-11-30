@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getDb } from "@/lib/db";
 import {
   getProductBySlug as getStaticProductBySlug,
@@ -77,7 +78,7 @@ export function getVariantStock(
   return { inStock: stock > 0, stock };
 }
 
-export async function getActiveProductsFromDb(): Promise<SareeProduct[]> {
+export const getActiveProductsFromDb = cache(async (): Promise<SareeProduct[]> => {
   try {
     const db = await getDb();
     const docs = (await db
@@ -94,47 +95,96 @@ export async function getActiveProductsFromDb(): Promise<SareeProduct[]> {
     console.warn("Falling back to static PRODUCTS_DATA:", error);
     return PRODUCTS_DATA;
   }
-}
+});
 
-export async function getProductBySlugFromDb(slug: string): Promise<SareeProduct | undefined> {
-  try {
-    const db = await getDb();
-    const doc = (await db.collection<DbProductDoc>("products").findOne({
-      $or: [{ slug }, { aliases: slug }],
-      isActive: { $ne: false },
-    })) as DbProductDoc | null;
-
-    if (doc) {
-      return mapDbProductToSaree(doc);
-    }
-  } catch (error) {
-    console.warn("DB slug lookup failed, using static fallback:", error);
-  }
-  return getStaticProductBySlug(slug);
-}
-
-export async function getRelatedProductsFromDb(
-  currentSlug: string,
-  category: string,
-  limit = 4
-): Promise<SareeProduct[]> {
-  try {
-    const db = await getDb();
-    const docs = (await db
-      .collection<DbProductDoc>("products")
-      .find({
-        slug: { $ne: currentSlug },
-        category,
+export const getProductBySlugFromDb = cache(
+  async (slug: string): Promise<SareeProduct | undefined> => {
+    try {
+      const db = await getDb();
+      const doc = (await db.collection<DbProductDoc>("products").findOne({
+        $or: [{ slug }, { aliases: slug }],
         isActive: { $ne: false },
-      })
-      .limit(limit)
-      .toArray()) as DbProductDoc[];
+      })) as DbProductDoc | null;
 
-    if (docs.length > 0) {
-      return docs.map(mapDbProductToSaree);
+      if (doc) {
+        return mapDbProductToSaree(doc);
+      }
+    } catch (error) {
+      console.warn("DB slug lookup failed, using static fallback:", error);
     }
-  } catch (error) {
-    console.warn("DB related lookup failed, using static fallback:", error);
+    return getStaticProductBySlug(slug);
   }
-  return getStaticRelatedProducts(currentSlug, limit);
-}
+);
+
+export const getRelatedProductsFromDb = cache(
+  async (
+    currentSlug: string,
+    category: string,
+    limit = 4
+  ): Promise<SareeProduct[]> => {
+    try {
+      const db = await getDb();
+      const docs = (await db
+        .collection<DbProductDoc>("products")
+        .find({
+          slug: { $ne: currentSlug },
+          category,
+          isActive: { $ne: false },
+        })
+        .limit(limit)
+        .toArray()) as DbProductDoc[];
+
+      if (docs.length > 0) {
+        return docs.map(mapDbProductToSaree);
+      }
+    } catch (error) {
+      console.warn("DB related lookup failed, using static fallback:", error);
+    }
+    return getStaticRelatedProducts(currentSlug, limit);
+  }
+);
+
+export const getProductPageDataFromDb = cache(
+  async (
+    slug: string,
+    relatedLimit = 4
+  ): Promise<{ product: SareeProduct | undefined; relatedProducts: SareeProduct[] }> => {
+    try {
+      const db = await getDb();
+      const col = db.collection<DbProductDoc>("products");
+      const doc = (await col.findOne({
+        $or: [{ slug }, { aliases: slug }],
+        isActive: { $ne: false },
+      })) as DbProductDoc | null;
+
+      if (doc) {
+        const product = mapDbProductToSaree(doc);
+        const relatedDocs = (await col
+          .find({
+            slug: { $ne: product.slug },
+            category: product.category,
+            isActive: { $ne: false },
+          })
+          .limit(relatedLimit)
+          .toArray()) as DbProductDoc[];
+
+        const relatedProducts =
+          relatedDocs.length > 0
+            ? relatedDocs.map(mapDbProductToSaree)
+            : getStaticRelatedProducts(product.slug, relatedLimit);
+
+        return { product, relatedProducts };
+      }
+    } catch (error) {
+      console.warn("DB product page lookup failed, using static fallback:", error);
+    }
+
+    const fallbackProduct = getStaticProductBySlug(slug);
+    return {
+      product: fallbackProduct,
+      relatedProducts: fallbackProduct
+        ? getStaticRelatedProducts(fallbackProduct.slug, relatedLimit)
+        : [],
+    };
+  }
+);

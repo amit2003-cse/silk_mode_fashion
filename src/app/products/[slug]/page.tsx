@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { getProductBySlugFromDb, getRelatedProductsFromDb } from "@/lib/products";
+import { getProductPageDataFromDb } from "@/lib/products";
 import ProductDetailClient from "./ProductDetailClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 export async function generateMetadata({
   params,
@@ -11,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProductBySlugFromDb(slug);
+  const { product } = await getProductPageDataFromDb(slug);
 
   if (!product) {
     return {
@@ -44,13 +44,11 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getProductBySlugFromDb(slug);
+  const { product, relatedProducts } = await getProductPageDataFromDb(slug);
 
   if (!product) {
     notFound();
   }
-
-  const relatedProducts = await getRelatedProductsFromDb(product.slug, product.category, 4);
 
   return <ProductDetailClient product={product} relatedProducts={relatedProducts} />;
 }

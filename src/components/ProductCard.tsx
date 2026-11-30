@@ -58,6 +58,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
       {/* Product Image Frame */}
       <Link
         href={productUrl}
+        prefetch={false}
         className="relative aspect-[3/4] w-full bg-stone-100 overflow-hidden block"
       >
         <Image
@@ -93,7 +94,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
           </div>
 
           {/* Product Name */}
-          <Link href={productUrl} className="block group/link">
+          <Link href={productUrl} prefetch={false} className="block group/link">
             <h3
               className="text-xs sm:text-sm font-medium text-stone-900 group-hover/link:text-[#58111A] line-clamp-1 sm:line-clamp-2 transition leading-snug"
               title={product.name}

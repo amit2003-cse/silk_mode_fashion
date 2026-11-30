@@ -5,6 +5,7 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import LoginModal from "@/components/LoginModal";
 import CartDrawer from "@/components/CartDrawer";
+import GlobalLoader from "@/components/GlobalLoader";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { GTM_ID } from "@/lib/gtm";
@@ -52,6 +53,7 @@ export default function RootLayout({
         </noscript>
         <AuthProvider>
           <CartProvider>
+            <GlobalLoader />
             {children}
             <LoginModal />
             <CartDrawer />

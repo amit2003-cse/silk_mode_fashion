@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { X, ShoppingBag, Plus, Minus, Trash2, Truck, ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { setGlobalLoader } from "@/components/GlobalLoader";
 
 export default function CartDrawer() {
   const router = useRouter();
@@ -193,6 +194,7 @@ export default function CartDrawer() {
                 if (!user) {
                   openLoginModal();
                 } else {
+                  setGlobalLoader(true);
                   router.push("/checkout");
                 }
               }}

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { X, Phone, ShieldCheck, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { setGlobalLoader } from "@/components/GlobalLoader";
 
 declare global {
   interface Window {
@@ -47,6 +48,7 @@ export default function LoginModal() {
           if (!response.credential) return;
           setError(null);
           setSubmitting(true);
+          setGlobalLoader(true);
           try {
             const res = await fetch("/api/auth/google", {
               method: "POST",
@@ -64,6 +66,7 @@ export default function LoginModal() {
             setError("Network error during Google Sign-In.");
           } finally {
             setSubmitting(false);
+            setGlobalLoader(false);
           }
         },
       });

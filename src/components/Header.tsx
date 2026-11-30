@@ -34,6 +34,7 @@ export default function Header({ onSelectProduct }: HeaderProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const desktopSearchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const hasFetchedProductsRef = useRef(false);
 
   // Close desktop search overlay on Escape key
   useEffect(() => {
@@ -58,8 +59,10 @@ export default function Header({ onSelectProduct }: HeaderProps) {
     }
   }, [searchOpen]);
 
-  // Fetch live products from DB for search (fallback to static PRODUCTS_DATA)
+  // Lazy-fetch live products from DB only when user opens/focuses search
   useEffect(() => {
+    if ((!searchOpen && !isSearchFocused) || hasFetchedProductsRef.current) return;
+    hasFetchedProductsRef.current = true;
     let active = true;
     fetch("/api/products")
       .then((res) => (res.ok ? res.json() : null))
@@ -69,12 +72,12 @@ export default function Header({ onSelectProduct }: HeaderProps) {
         }
       })
       .catch(() => {
-        // keep static fallback
+        hasFetchedProductsRef.current = false;
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [searchOpen, isSearchFocused]);
 
   useEffect(() => {
     if (searchQuery.trim() === "") {

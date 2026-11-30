@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { setGlobalLoader } from "@/components/GlobalLoader";
 import { SareeProduct } from "@/data/products";
 
 export interface CartItem {
@@ -226,6 +227,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         openLoginModal();
         return;
       }
+      setGlobalLoader(true);
       router.push("/checkout?mode=buy_now");
     },
     [router, user, openLoginModal]
