@@ -1,132 +1,194 @@
 <div align="center">
 
-# SilkMode Fashion — Full-Stack Ethnic E-Commerce Platform
+<img src="public/images/da66b080-7b45-45d1-bba8-14e0583018dc.png" alt="SilkMode Fashion Emblem" width="84" />
 
-**Handcrafted Silk Sarees, Salwar Suits & Bridal Wear — Direct from Surat**
+# SilkMode Fashion
 
-[![Next.js](https://img.shields.io/badge/Next.js-16_App_Router-000000?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb)](https://www.mongodb.com/atlas)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers_%26_R2-F38020?style=flat-square&logo=cloudflare)](https://workers.cloudflare.com/)
+### *Handcrafted Silk Sarees, Salwar Suits & Bridal Ethnic Wear — Direct from Surat*
+
+[![Live on Cloudflare Workers](https://img.shields.io/badge/Live_Demo-Cloudflare_Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://silk-mode-fashion.billowing-lake-c6eb.workers.dev)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16_App_Router-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+
+[Live Storefront](https://silk-mode-fashion.billowing-lake-c6eb.workers.dev) · [Health Endpoint](https://silk-mode-fashion.billowing-lake-c6eb.workers.dev/api/health) · [Architecture Plan](ECOMMERCE_UPGRADE_PLAN.md) · [Pending Tasks](PENDING_TASKS.md)
 
 </div>
 
 ---
 
-## Overview
+## ✨ About the Platform
 
-**SilkMode Fashion** is a full-stack, serverless e-commerce web application built for mobile-first Indian ethnic wear shopping. It pairs an editorial luxury storefront with MongoDB-backed colour-variant inventory, Cloudflare R2 media delivery, hybrid guest/authenticated carts, Razorpay + COD checkout, self-serve order cancellation & 3-day returns, and an RBAC-protected Admin Dashboard.
+**SilkMode Fashion** is a full-stack, serverless e-commerce storefront engineered for mobile-first Indian ethnic wear shopping. Built with **Next.js App Router**, **MongoDB Atlas**, **Cloudflare R2**, and **Cloudflare Workers (OpenNext)**, it delivers fast edge rendering, colour-and-size variant shopping, hybrid cart synchronization, Razorpay + COD checkout, and a role-protected Admin Dashboard.
 
 ---
 
-## Core Features
+## 🎯 Key Capabilities
 
-| Module | Highlights |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔐 Customer Authentication</h3>
+      <ul>
+        <li><strong>Google Sign-In</strong> with server-verified ID tokens</li>
+        <li><strong>2Factor Mobile OTP</strong> with 60s cooldown &amp; 5-attempt lockout</li>
+        <li>Zero-dependency <strong>Web Crypto HS256 JWT</strong> in <code>HttpOnly</code> cookies</li>
+        <li>Profile &amp; saved shipping addresses at <code>/account</code></li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🥻 Dynamic Catalogue &amp; Variants</h3>
+      <ul>
+        <li><strong>114+ products</strong> in MongoDB Atlas &amp; <strong>1,042+ images</strong> on Cloudflare R2</li>
+        <li>Interactive colour swatches with variant image switching</li>
+        <li><strong>Salwar Suit Sizing</strong> (<code>S</code>–<code>3XL</code>) + R2-hosted Measurement Chart modal</li>
+        <li>Filterable <code>/collections</code> &amp; live <code>/products/[slug]</code> pages</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🛍️ Hybrid Cart &amp; Checkout</h3>
+      <ul>
+        <li>Guest <code>localStorage</code> cart with automatic <code>/api/cart/merge</code> on login</li>
+        <li>Slide-over Cart Drawer with <strong>Free Shipping above ₹999</strong> bar (₹99 below)</li>
+        <li>Server-side price &amp; size validation on <code>/api/checkout/create-order</code></li>
+        <li><strong>Razorpay</strong> (HMAC-SHA256 + idempotent webhooks) &amp; <strong>COD</strong> (up to ₹10,000)</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🛡️ Admin Panel &amp; Policies</h3>
+      <ul>
+        <li>RBAC-protected <code>/admin</code> dashboard &amp; <code>/api/admin/*</code> routes</li>
+        <li>Product CRUD, direct-to-R2 image uploads, colour &amp; size management</li>
+        <li>Order status, courier tracking &amp; return queue management</li>
+        <li>Dedicated <code>/orders</code>, <code>/return-policy</code>, <code>/shipping-policy</code>, <code>/privacy-policy</code>, <code>/terms</code> &amp; <code>/contact</code></li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart LR
+  User["Customer / Admin Browser"] -->|"HTTPS / Edge"| Worker["Cloudflare Workers (OpenNext + Next.js 16)"]
+  User -->|"Presigned PUT (Images)"| R2["Cloudflare R2 (silkmode-products)"]
+  Worker -->|"Catalog, Carts, Orders, Users"| Atlas["MongoDB Atlas"]
+  Worker -->|"Orders & HMAC Verify"| Razorpay["Razorpay API & Webhooks"]
+  Worker -->|"OTP & Order SMS"| TwoFactor["2Factor API"]
+  Worker -->|"Transactional Emails"| Resend["Resend API"]
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
 | :--- | :--- |
-| **Authentication & Account** | • Google Sign-In (server-verified `id_token`) + 2Factor Mobile OTP<br>• Zero-dependency Web Crypto HS256 JWT in HTTP-only `sm_session` cookies<br>• Profile & saved delivery addresses management (`/account`) |
-| **Dynamic Catalogue** | • **114 products** served from MongoDB Atlas with **1,042 images** hosted on Cloudflare R2<br>• Per-colour SKU & stock tracking with interactive shade swatches<br>• Filterable `/collections` & dynamic `/products/[slug]` pages |
-| **Hybrid Cart & Buy Now** | • Guest `localStorage` cart with automatic `/api/cart/merge` on login<br>• Slide-over Cart Drawer with stock-capped quantity controls<br>• Free shipping progress bar (**Free above ₹999**, ₹99 fixed below) |
-| **Checkout & Payments** | • Server-side price calculation & atomic colour-variant stock decrement<br>• **Razorpay** (HMAC-SHA256 verification + idempotent `/api/webhooks/razorpay`)<br>• **Cash on Delivery (COD)** up to ₹10,000 with zero extra fee |
-| **Orders & 3-Day Returns** | • Customer order history (`/orders`) & live status timeline (`/orders/[id]`)<br>• Atomic pre-shipment cancellation (`placed`, `confirmed`, `packed`) with stock restore & refund<br>• 3-day return requests (`damaged`, `wrong_product`, `incorrect_color`) with direct-to-R2 proof uploads & COD UPI/bank refund details |
-| **Protected Admin Panel** | • Role-based access (`role === "admin"`) across `/admin` & `/api/admin/*`<br>• Product CRUD, direct-to-R2 multi-image uploader, and colour/stock manager<br>• Order status & courier tracking updates + Return/Refund queue |
-| **Notifications & Support** | • Transactional SMS (2Factor) & Email (Resend) on order/return events<br>• Context-aware desktop WhatsApp support & mobile bottom navigation |
+| **Framework & UI** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons |
+| **Database** | MongoDB Atlas (serverless singleton pooling + TTL &amp; unique indexes) |
+| **Media Storage** | Cloudflare R2 (S3-compatible presigned URLs + public CDN) |
+| **Edge Runtime** | Cloudflare Workers via `@opennextjs/cloudflare` &amp; `wrangler` |
+| **Payments** | Razorpay Orders, Client Verification &amp; Idempotent Webhooks + COD |
+| **Auth & Comms** | Google Identity Services, 2Factor API (OTP &amp; SMS), Resend (Email) |
 
 ---
 
-## Tech Stack
-
-- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons
-- **Database:** MongoDB Atlas (singleton connection pooling + TTL & unique indexes)
-- **Media Storage:** Cloudflare R2 (S3-compatible presigned PUT uploads + CDN public URLs)
-- **Hosting / Edge:** Cloudflare Workers via `@opennextjs/cloudflare` & `wrangler`
-- **Payments & Comms:** Razorpay Orders/Refunds/Webhooks, 2Factor API (OTP & SMS), Resend (Email), Google Identity Services
-
----
-
-## Project Structure
+## 📁 Project Structure
 
 ```text
 silk_mode_fashion/
+├── public/images/                 # Brand logo, hero & editorial banners
 ├── src/
 │   ├── app/
-│   │   ├── account/              # Customer profile & saved addresses
-│   │   ├── admin/                # RBAC-protected Admin Dashboard
+│   │   ├── account/               # Customer profile & saved addresses
+│   │   ├── admin/                 # RBAC-protected Admin Dashboard
 │   │   ├── api/
-│   │   │   ├── account/          # Address CRUD
-│   │   │   ├── admin/            # Admin products, orders & returns APIs
-│   │   │   ├── auth/             # Google OAuth, 2Factor OTP, me & logout
-│   │   │   ├── cart/             # MongoDB cart sync & guest merge
-│   │   │   ├── checkout/         # Atomic order creation
-│   │   │   ├── health/           # DB & R2 health check
-│   │   │   ├── orders/           # Order history, cancel & 3-day return
-│   │   │   ├── payments/         # Razorpay signature verification
-│   │   │   ├── products/         # Public product catalogue endpoints
-│   │   │   ├── uploads/          # Direct-to-R2 presigned URL generator
-│   │   │   └── webhooks/         # Idempotent Razorpay webhook handler
-│   │   ├── checkout/             # Cart & Buy Now checkout flow
-│   │   ├── collections/          # Filterable & sortable catalogue
-│   │   ├── orders/               # Customer order list & detail pages
-│   │   └── products/[slug]/      # Dynamic product detail page
-│   ├── components/               # Reusable storefront UI, CartDrawer, LoginModal
-│   ├── context/                  # AuthContext & CartContext
-│   ├── data/                     # Collections metadata & seed product catalogue
-│   ├── lib/                      # db, r2, auth, products, cart, razorpay, notifications
-│   └── scripts/                  # R2 image migration & MongoDB seed scripts
-├── .env.example                  # Required environment variable template
-├── wrangler.jsonc                # Cloudflare Workers configuration
-└── open-next.config.ts           # OpenNext Cloudflare adapter config
+│   │   │   ├── account/           # Address CRUD
+│   │   │   ├── admin/             # Admin products, orders & returns APIs
+│   │   │   ├── auth/              # Google OAuth, 2Factor OTP, me & logout
+│   │   │   ├── cart/              # MongoDB cart sync & guest merge
+│   │   │   ├── checkout/          # Server-validated order creation
+│   │   │   ├── health/            # MongoDB & R2 health check
+│   │   │   ├── orders/            # Order history & details
+│   │   │   ├── payments/          # Razorpay signature verification
+│   │   │   ├── products/          # Public product catalogue endpoints
+│   │   │   ├── uploads/           # Direct-to-R2 presigned upload URLs
+│   │   │   └── webhooks/          # Idempotent Razorpay webhook handler
+│   │   ├── checkout/              # Cart & Buy Now checkout flow
+│   │   ├── collections/           # Filterable & sortable catalogue
+│   │   ├── contact/               # Contact & support details
+│   │   ├── orders/                # Order history & detail tracking
+│   │   ├── privacy-policy/        # Privacy policy
+│   │   ├── products/[slug]/       # Dynamic product detail page
+│   │   ├── return-policy/         # Return & refund policy
+│   │   ├── shipping-policy/       # Shipping & delivery policy
+│   │   └── terms/                 # Terms & conditions
+│   ├── components/                # Storefront UI, CartDrawer, LoginModal, SizeChartModal
+│   ├── context/                   # AuthContext & CartContext
+│   ├── data/                      # Collections & seed product definitions
+│   ├── lib/                       # db, r2, auth, products, cart, razorpay, notifications
+│   └── scripts/                   # R2 asset migration & MongoDB seed scripts
+├── .env.example                   # Environment variable template
+├── wrangler.jsonc                 # Cloudflare Workers configuration
+└── open-next.config.ts            # OpenNext Cloudflare adapter config
 ```
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
-### 1. Install Dependencies
+### Prerequisites
+- **Node.js `>= 22.12.0`** (required for Wrangler v4)
+- **Windows Developer Mode ON** (or WSL/Linux) for OpenNext symlink bundling
+
+### 1. Install & Configure
 ```bash
 npm install
-```
-
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env.local` and fill in your credentials:
-```bash
 cp .env.example .env.local
 ```
 
-Key variables:
-- `MONGODB_URI` & `MONGODB_DB`
-- `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`
-- `AUTH_JWT_SECRET`, `ADMIN_EMAIL`
-- `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_ID`
-- `TWOFACTOR_API_KEY` *(for Mobile OTP & SMS)*
-- `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
-- `RESEND_API_KEY`, `RESEND_FROM_EMAIL`
+<details>
+<summary><strong>Required Environment Variables</strong> (click to expand)</summary>
 
-### 3. Seed Database & Migrate Images (One-Time)
-```bash
-npx tsx src/scripts/migrate-images-to-r2.ts
-npx tsx src/scripts/seed-products.ts
-```
+| Variable | Scope | Purpose |
+| :--- | :--- | :--- |
+| `MONGODB_URI`, `MONGODB_DB` | Server Secret / Var | MongoDB Atlas connection |
+| `R2_ENDPOINT`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Var | Cloudflare R2 storage &amp; CDN |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Server Secret | R2 presigned uploads |
+| `AUTH_JWT_SECRET`, `ADMIN_EMAIL` | Server Secret / Var | Session signing &amp; Admin RBAC |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_ID` | Build + Server | Google Sign-In |
+| `TWOFACTOR_API_KEY` | Server Secret | Mobile OTP &amp; SMS alerts |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Server Secret | Online payments &amp; webhooks |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Server Secret / Var | Transactional emails |
 
-### 4. Run Locally
+</details>
+
+### 2. Local Development
 ```bash
 npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000).
 
-### 5. Build & Deploy (Cloudflare Workers)
+### 3. Build & Deploy to Cloudflare Workers
 ```bash
 # Type check & Next.js build
 npx tsc --noEmit
-npx next build --webpack
+npm run build
 
-# Build & deploy with OpenNext for Cloudflare Workers
+# Bundle & deploy with OpenNext
 npm run cf:build
 npm run cf:deploy
 ```
 
 ---
 
-## Documentation
-- [ECOMMERCE_UPGRADE_PLAN.md](ECOMMERCE_UPGRADE_PLAN.md) — Architecture, schema, and phased roadmap
-- [PENDING_TASKS.md](PENDING_TASKS.md) — Remaining external keys & production deployment checklist
+<div align="center">
+
+Crafted for **SilkMode Fashion, Surat** · Support: `+91 7359345438` · `silkmodefashion06@gmail.com`
+
+</div>
