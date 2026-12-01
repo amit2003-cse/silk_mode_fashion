@@ -24,6 +24,7 @@ export interface SareeProduct {
   weight?: string;
   images: string[];
   colors?: ProductColor[];
+  sizes?: string[];
   trending: boolean;
   featured: boolean;
   inStock?: boolean;

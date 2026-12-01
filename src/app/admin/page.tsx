@@ -39,6 +39,7 @@ interface AdminProduct {
   fabric: string;
   images: string[];
   colors: ProductColor[];
+  sizes?: string[];
   trending: boolean;
   featured: boolean;
   isActive: boolean;
@@ -120,6 +121,7 @@ export default function AdminPage() {
     featured: false,
     images: [] as string[],
     colors: [] as ProductColor[],
+    sizes: [] as string[],
   });
   const [uploadingImg, setUploadingImg] = useState(false);
   const [savingProduct, setSavingProduct] = useState(false);
@@ -171,6 +173,7 @@ export default function AdminPage() {
       featured: false,
       images: [],
       colors: [{ name: "Standard", hex: "#58111A", imageIndex: 0, sku: "", stock: 10 }],
+      sizes: [],
     });
     setIsProductModalOpen(true);
   };
@@ -192,6 +195,7 @@ export default function AdminPage() {
         p.colors.length > 0
           ? p.colors
           : [{ name: "Standard", hex: "#58111A", imageIndex: 0, sku: "", stock: 10 }],
+      sizes: p.sizes ?? [],
     });
     setIsProductModalOpen(true);
   };
@@ -242,6 +246,7 @@ export default function AdminPage() {
         featured: pForm.featured,
         images: pForm.images,
         colors: pForm.colors,
+        sizes: pForm.sizes,
       };
       const url = editingProduct
         ? `/api/admin/products/${editingProduct.id}`
@@ -930,6 +935,43 @@ export default function AdminPage() {
                 />
                 Featured Best Seller
               </label>
+            </div>
+
+            {/* Available Sizes (for Salwar Suits / Stitched Wear) */}
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold text-stone-800">
+                Available Sizes (Leave empty for Free-Size Sarees)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {["XS", "S", "M", "L", "XL", "2XL", "3XL"].map((sz) => {
+                  const checked = pForm.sizes.includes(sz);
+                  return (
+                    <label
+                      key={sz}
+                      className={`px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${
+                        checked
+                          ? "bg-[#58111A] text-white border-[#58111A]"
+                          : "bg-white text-stone-700 border-stone-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setPForm({
+                            ...pForm,
+                            sizes: checked
+                              ? pForm.sizes.filter((s) => s !== sz)
+                              : [...pForm.sizes, sz],
+                          })
+                        }
+                        className="hidden"
+                      />
+                      {sz}
+                    </label>
+                  );
+                })}
+              </div>
             </div>
 
             {/* R2 Image Upload */}

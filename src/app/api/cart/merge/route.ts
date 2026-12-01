@@ -21,11 +21,12 @@ export async function POST(req: NextRequest) {
     const mergedMap = new Map<string, RawCartItem>();
     for (const item of [...dbItems, ...guestItems]) {
       if (!item.slug) continue;
-      const key = `${item.slug}::${item.colorName || ""}`;
+      const key = `${item.slug}::${item.colorName || ""}::${item.size || ""}`;
       const prev = mergedMap.get(key);
       mergedMap.set(key, {
         slug: item.slug,
         ...(item.colorName ? { colorName: item.colorName } : {}),
+        ...(item.size ? { size: item.size } : {}),
         quantity: (prev?.quantity ?? 0) + Math.max(1, item.quantity || 1),
       });
     }
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
     const sanitized: RawCartItem[] = hydrated.map((h) => ({
       slug: h.slug,
       ...(h.colorName ? { colorName: h.colorName } : {}),
+      ...(h.size ? { size: h.size } : {}),
       quantity: h.quantity,
     }));
 

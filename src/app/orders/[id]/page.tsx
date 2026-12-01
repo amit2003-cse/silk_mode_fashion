@@ -24,6 +24,7 @@ interface OrderDetail {
     slug: string;
     name: string;
     colorName?: string;
+    size?: string;
     priceAtPurchase: number;
     quantity: number;
     image: string;
@@ -296,6 +297,9 @@ export default function OrderDetailPage() {
                         </Link>
                         {item.colorName && (
                           <p className="text-[11px] text-stone-500">Shade: {item.colorName}</p>
+                        )}
+                        {item.size && (
+                          <p className="text-[11px] text-stone-500">Size: {item.size}</p>
                         )}
                         <p className="text-[11px] text-stone-600 mt-0.5">
                           Qty: {item.quantity} × ₹{item.priceAtPurchase.toLocaleString("en-IN")}

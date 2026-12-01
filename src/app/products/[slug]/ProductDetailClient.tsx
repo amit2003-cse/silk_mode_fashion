@@ -22,11 +22,15 @@ import {
   Star,
   ShoppingBag,
   Zap,
+  Ruler,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { SareeProduct } from "@/data/products";
 import { getProductWhatsAppUrl } from "@/lib/whatsapp";
 import { trackWhatsAppClick } from "@/lib/gtm";
 import { useCart } from "@/context/CartContext";
+import SizeChartModal from "@/components/SizeChartModal";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -46,6 +50,11 @@ export default function ProductDetailClient({
   const [selectedColor, setSelectedColor] = useState<string | undefined>(
     product.colors?.[0]?.name
   );
+  const [selectedSize, setSelectedSize] = useState<string | undefined>(
+    product.sizes?.[0]
+  );
+  const [quantity, setQuantity] = useState(1);
+  const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -454,6 +463,43 @@ export default function ProductDetailClient({
               </div>
             )}
 
+            {/* Interactive Size Selector (Salwar Suits / Stitched Sets) */}
+            {product.sizes && product.sizes.length > 0 && (
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-stone-800">
+                    Size:{" "}
+                    <span className="text-[#58111A] font-bold">{selectedSize}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsSizeChartOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#58111A] hover:underline cursor-pointer"
+                  >
+                    <Ruler className="w-3.5 h-3.5" />
+                    <span>Size Chart</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center flex-wrap gap-2">
+                  {product.sizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      className={`min-w-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold transition cursor-pointer ${
+                        selectedSize === size
+                          ? "bg-stone-900 text-white border-stone-900 shadow-xs"
+                          : "bg-white text-stone-800 border-stone-300 hover:border-[#58111A]"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* PRIMARY CONVERSION CTAs: Add to Cart, Buy Now & WhatsApp */}
             <div className="space-y-3 pt-2">
               {(() => {
@@ -477,12 +523,33 @@ export default function ProductDetailClient({
                             : "In Stock • Ready to Dispatch"
                           : "Out of Stock in selected shade"}
                       </span>
+                      <div className="flex items-center border border-stone-300 rounded-full bg-white">
+                        <button
+                          type="button"
+                          onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                          className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="px-2.5 text-xs font-bold text-stone-900">
+                          {quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setQuantity((q) => Math.min(variantStock, q + 1))}
+                          className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
+                          aria-label="Increase quantity"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         disabled={!inStock}
-                        onClick={() => addToCart(product, selectedColor, 1)}
+                        onClick={() => addToCart(product, selectedColor, quantity, selectedSize)}
                         className="w-full flex items-center justify-center space-x-2 py-3.5 px-5 rounded-xl bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white font-bold text-sm shadow-md transition cursor-pointer disabled:cursor-not-allowed"
                       >
                         <ShoppingBag className="w-4 h-4" />
@@ -492,7 +559,7 @@ export default function ProductDetailClient({
                       <button
                         type="button"
                         disabled={!inStock}
-                        onClick={() => buyNow(product, selectedColor, 1)}
+                        onClick={() => buyNow(product, selectedColor, quantity, selectedSize)}
                         className="w-full flex items-center justify-center space-x-2 py-3.5 px-5 rounded-xl bg-[#FAF3E3] hover:bg-[#F3E6C8] disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#D4B475] disabled:border-stone-200 font-bold text-sm shadow-xs transition cursor-pointer disabled:cursor-not-allowed"
                       >
                         <Zap className="w-4 h-4" />
@@ -787,7 +854,7 @@ export default function ProductDetailClient({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => addToCart(product, selectedColor, 1)}
+            onClick={() => addToCart(product, selectedColor, quantity, selectedSize)}
             className="flex items-center space-x-1 px-3 py-2.5 rounded-lg bg-[#58111A] text-white font-bold text-xs shadow-sm active:scale-95 transition"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
@@ -795,7 +862,7 @@ export default function ProductDetailClient({
           </button>
           <button
             type="button"
-            onClick={() => buyNow(product, selectedColor, 1)}
+            onClick={() => buyNow(product, selectedColor, quantity, selectedSize)}
             className="flex items-center space-x-1 px-3 py-2.5 rounded-lg bg-[#FAF3E3] text-[#58111A] border border-[#D4B475] font-bold text-xs shadow-xs active:scale-95 transition"
           >
             <Zap className="w-3.5 h-3.5" />
@@ -803,6 +870,11 @@ export default function ProductDetailClient({
           </button>
         </div>
       </div>
+
+      <SizeChartModal
+        isOpen={isSizeChartOpen}
+        onClose={() => setIsSizeChartOpen(false)}
+      />
 
       {/* 5. Footer */}
       <Footer />

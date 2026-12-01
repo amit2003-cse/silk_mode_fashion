@@ -85,7 +85,7 @@ export default function CartDrawer() {
           ) : (
             items.map((item) => (
               <div
-                key={`${item.slug}-${item.colorName || "std"}`}
+                key={`${item.slug}-${item.colorName || "std"}-${item.size || "free"}`}
                 className="bg-white border border-stone-200 rounded-xl p-3 flex gap-3 shadow-2xs"
               >
                 <Link
@@ -108,22 +108,29 @@ export default function CartDrawer() {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => removeItem(item.slug, item.colorName)}
+                        onClick={() => removeItem(item.slug, item.colorName, item.size)}
                         className="text-stone-400 hover:text-red-600 p-0.5 shrink-0"
                         aria-label="Remove item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    {item.colorName && (
-                      <div className="flex items-center gap-1.5 mt-1">
+                    {(item.colorName || item.size) && (
+                      <div className="flex items-center flex-wrap gap-1.5 mt-1">
                         {item.colorHex && (
                           <span
                             className="w-2.5 h-2.5 rounded-full border border-black/15"
                             style={{ backgroundColor: item.colorHex }}
                           />
                         )}
-                        <span className="text-[11px] text-stone-500 truncate">{item.colorName}</span>
+                        {item.colorName && (
+                          <span className="text-[11px] text-stone-500 truncate">{item.colorName}</span>
+                        )}
+                        {item.size && (
+                          <span className="px-1.5 py-0.5 rounded bg-stone-100 text-[10px] font-semibold text-stone-700">
+                            Size: {item.size}
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -137,7 +144,7 @@ export default function CartDrawer() {
                       <button
                         type="button"
                         onClick={() =>
-                          updateQuantity(item.slug, item.colorName, item.quantity - 1)
+                          updateQuantity(item.slug, item.colorName, item.quantity - 1, item.size)
                         }
                         className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
                         aria-label="Decrease quantity"
@@ -151,7 +158,7 @@ export default function CartDrawer() {
                         type="button"
                         disabled={item.quantity >= item.maxStock}
                         onClick={() =>
-                          updateQuantity(item.slug, item.colorName, item.quantity + 1)
+                          updateQuantity(item.slug, item.colorName, item.quantity + 1, item.size)
                         }
                         className="p-1.5 text-stone-600 hover:text-stone-900 disabled:opacity-40 cursor-pointer"
                         aria-label="Increase quantity"

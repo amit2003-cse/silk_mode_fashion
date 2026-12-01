@@ -153,6 +153,7 @@ function CheckoutContent() {
           items: activeItems.map((i) => ({
             slug: i.slug,
             colorName: i.colorName,
+            size: i.size,
             quantity: i.quantity,
           })),
         }),
@@ -525,7 +526,7 @@ function CheckoutContent() {
               <div className="divide-y divide-stone-100 max-h-72 overflow-y-auto">
                 {activeItems.map((item) => (
                   <div
-                    key={`${item.slug}-${item.colorName || "std"}`}
+                    key={`${item.slug}-${item.colorName || "std"}-${item.size || "free"}`}
                     className="py-3 flex gap-3"
                   >
                     <div className="relative w-14 h-18 rounded-lg overflow-hidden bg-stone-100 shrink-0">
@@ -535,6 +536,9 @@ function CheckoutContent() {
                       <p className="font-semibold text-stone-900 line-clamp-2">{item.name}</p>
                       {item.colorName && (
                         <p className="text-[11px] text-stone-500 mt-0.5">Shade: {item.colorName}</p>
+                      )}
+                      {item.size && (
+                        <p className="text-[11px] text-stone-500">Size: {item.size}</p>
                       )}
                       <p className="text-[11px] text-stone-600 mt-1">
                         Qty: {item.quantity} × ₹{item.price.toLocaleString("en-IN")}

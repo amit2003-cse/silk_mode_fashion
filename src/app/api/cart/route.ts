@@ -29,6 +29,7 @@ export async function PUT(req: NextRequest) {
     const sanitized: RawCartItem[] = hydrated.map((h) => ({
       slug: h.slug,
       ...(h.colorName ? { colorName: h.colorName } : {}),
+      ...(h.size ? { size: h.size } : {}),
       quantity: h.quantity,
     }));
 

@@ -7,6 +7,7 @@ import { mapDbProductToSaree } from "@/lib/products";
 interface CheckoutItemInput {
   slug: string;
   colorName?: string;
+  size?: string;
   quantity: number;
 }
 
@@ -16,6 +17,7 @@ interface OrderItemSnapshot {
   name: string;
   code?: string;
   colorName?: string;
+  size?: string;
   priceAtPurchase: number;
   quantity: number;
   image: string;
@@ -85,6 +87,17 @@ export async function POST(req: NextRequest) {
       }
 
       const saree = mapDbProductToSaree(productDoc as never);
+      let selectedSize: string | undefined;
+      if (saree.sizes && saree.sizes.length > 0) {
+        if (!input.size || !saree.sizes.includes(input.size)) {
+          return NextResponse.json(
+            { error: `Please select a valid size for "${saree.name}".` },
+            { status: 400 }
+          );
+        }
+        selectedSize = input.size;
+      }
+
       const targetColor =
         (input.colorName ? saree.colors?.find((c) => c.name === input.colorName) : undefined) ||
         saree.colors?.[0];
@@ -96,6 +109,7 @@ export async function POST(req: NextRequest) {
         name: saree.name,
         code: saree.code,
         colorName: targetColor?.name,
+        ...(selectedSize ? { size: selectedSize } : {}),
         priceAtPurchase: saree.price,
         quantity: qty,
         image: saree.images[imgIdx] || saree.images[0] || "/images/hero-banner-2.jpg",

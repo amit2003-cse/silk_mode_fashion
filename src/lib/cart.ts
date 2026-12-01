@@ -4,6 +4,7 @@ import { getVariantStock, mapDbProductToSaree } from "@/lib/products";
 export interface RawCartItem {
   slug: string;
   colorName?: string;
+  size?: string;
   quantity: number;
 }
 
@@ -18,6 +19,7 @@ export interface HydratedCartItem {
   image: string;
   colorName?: string;
   colorHex?: string;
+  size?: string;
   quantity: number;
   maxStock: number;
 }
@@ -45,6 +47,12 @@ export async function hydrateCartItems(rawItems: RawCartItem[]): Promise<Hydrate
 
     const qty = Math.max(1, Math.min(item.quantity, stock));
     const imgIdx = colorObj?.imageIndex ?? 0;
+    const validSize =
+      product.sizes && product.sizes.length > 0
+        ? item.size && product.sizes.includes(item.size)
+          ? item.size
+          : product.sizes[0]
+        : undefined;
     result.push({
       productId: product.id,
       slug: product.slug,
@@ -56,6 +64,7 @@ export async function hydrateCartItems(rawItems: RawCartItem[]): Promise<Hydrate
       image: product.images[imgIdx] || product.images[0] || "/images/hero-banner-2.jpg",
       colorName: colorObj?.name,
       colorHex: colorObj?.hex,
+      ...(validSize ? { size: validSize } : {}),
       quantity: qty,
       maxStock: stock,
     });

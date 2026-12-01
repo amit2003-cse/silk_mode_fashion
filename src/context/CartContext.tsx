@@ -17,6 +17,7 @@ export interface CartItem {
   image: string;
   colorName?: string;
   colorHex?: string;
+  size?: string;
   quantity: number;
   maxStock: number;
 }
@@ -33,10 +34,10 @@ interface CartContextValue {
   isCartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addToCart: (product: SareeProduct, colorName?: string, quantity?: number) => void;
-  buyNow: (product: SareeProduct, colorName?: string, quantity?: number) => void;
-  updateQuantity: (slug: string, colorName: string | undefined, quantity: number) => void;
-  removeItem: (slug: string, colorName?: string) => void;
+  addToCart: (product: SareeProduct, colorName?: string, quantity?: number, size?: string) => void;
+  buyNow: (product: SareeProduct, colorName?: string, quantity?: number, size?: string) => void;
+  updateQuantity: (slug: string, colorName: string | undefined, quantity: number, size?: string) => void;
+  removeItem: (slug: string, colorName?: string, size?: string) => void;
   clearCart: () => Promise<void>;
 }
 
@@ -101,6 +102,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 items: guestItems.map((i) => ({
                   slug: i.slug,
                   colorName: i.colorName,
+                  size: i.size,
                   quantity: i.quantity,
                 })),
               }),
@@ -138,6 +140,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               items: nextItems.map((i) => ({
                 slug: i.slug,
                 colorName: i.colorName,
+                size: i.size,
                 quantity: i.quantity,
               })),
             }),
@@ -157,13 +160,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addToCart = useCallback(
-    (product: SareeProduct, colorName?: string, quantity = 1) => {
+    (product: SareeProduct, colorName?: string, quantity = 1, size?: string) => {
       const variant = getVariantInfo(product, colorName);
       if (variant.maxStock <= 0) return;
+      const resolvedSize =
+        product.sizes && product.sizes.length > 0 ? size || product.sizes[0] : undefined;
 
       setItems((prev) => {
         const idx = prev.findIndex(
-          (i) => i.slug === product.slug && (i.colorName || "") === (variant.colorName || "")
+          (i) =>
+            i.slug === product.slug &&
+            (i.colorName || "") === (variant.colorName || "") &&
+            (i.size || "") === (resolvedSize || "")
         );
         let next: CartItem[];
         if (idx >= 0) {
@@ -186,6 +194,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               image: variant.image,
               colorName: variant.colorName,
               colorHex: variant.colorHex,
+              ...(resolvedSize ? { size: resolvedSize } : {}),
               quantity: Math.min(Math.max(1, quantity), variant.maxStock),
               maxStock: variant.maxStock,
             },
@@ -200,9 +209,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const buyNow = useCallback(
-    (product: SareeProduct, colorName?: string, quantity = 1) => {
+    (product: SareeProduct, colorName?: string, quantity = 1, size?: string) => {
       const variant = getVariantInfo(product, colorName);
       if (variant.maxStock <= 0) return;
+      const resolvedSize =
+        product.sizes && product.sizes.length > 0 ? size || product.sizes[0] : undefined;
 
       const buyNowItem: CartItem = {
         productId: product.id,
@@ -215,6 +226,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         image: variant.image,
         colorName: variant.colorName,
         colorHex: variant.colorHex,
+        ...(resolvedSize ? { size: resolvedSize } : {}),
         quantity: Math.min(Math.max(1, quantity), variant.maxStock),
         maxStock: variant.maxStock,
       };
@@ -234,11 +246,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateQuantity = useCallback(
-    (slug: string, colorName: string | undefined, quantity: number) => {
+    (slug: string, colorName: string | undefined, quantity: number, size?: string) => {
       setItems((prev) => {
         const next = prev
           .map((item) => {
-            if (item.slug === slug && (item.colorName || "") === (colorName || "")) {
+            if (
+              item.slug === slug &&
+              (item.colorName || "") === (colorName || "") &&
+              (item.size || "") === (size || "")
+            ) {
               if (quantity <= 0) return null;
               return { ...item, quantity: Math.min(quantity, item.maxStock) };
             }
@@ -253,10 +269,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const removeItem = useCallback(
-    (slug: string, colorName?: string) => {
+    (slug: string, colorName?: string, size?: string) => {
       setItems((prev) => {
         const next = prev.filter(
-          (item) => !(item.slug === slug && (item.colorName || "") === (colorName || ""))
+          (item) =>
+            !(
+              item.slug === slug &&
+              (item.colorName || "") === (colorName || "") &&
+              (item.size || "") === (size || "")
+            )
         );
         persistCart(next);
         return next;

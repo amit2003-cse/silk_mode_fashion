@@ -28,6 +28,7 @@ export async function PATCH(
       fabric?: string;
       images?: string[];
       colors?: ProductColor[];
+      sizes?: string[];
       trending?: boolean;
       featured?: boolean;
       isActive?: boolean;
@@ -44,6 +45,7 @@ export async function PATCH(
     if (typeof body.fabric === "string") updates.fabric = body.fabric.trim() || null;
     if (Array.isArray(body.images)) updates.images = body.images;
     if (Array.isArray(body.colors)) updates.colors = body.colors;
+    if (Array.isArray(body.sizes)) updates.sizes = body.sizes;
     if (typeof body.trending === "boolean") updates.trending = body.trending;
     if (typeof body.featured === "boolean") updates.featured = body.featured;
     if (typeof body.isActive === "boolean") updates.isActive = body.isActive;

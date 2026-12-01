@@ -36,6 +36,10 @@ async function main() {
       imageIndex: c.imageIndex,
     }));
 
+    const defaultSizes =
+      product.sizes ??
+      (product.category === "Salwar Suit" ? ["S", "M", "L", "XL", "2XL", "3XL"] : undefined);
+
     await productsCol.updateOne(
       { slug: product.slug },
       {
@@ -57,6 +61,7 @@ async function main() {
           weight: product.weight ?? null,
           images: r2Images,
           colors,
+          ...(defaultSizes ? { sizes: defaultSizes } : {}),
           trending: Boolean(product.trending),
           featured: Boolean(product.featured),
           isActive: product.inStock !== false,

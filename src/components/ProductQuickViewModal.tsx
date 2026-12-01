@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { X, MessageCircle, CheckCircle, Sparkles, ArrowRight, ShoppingBag, Zap } from "lucide-react";
+import { X, MessageCircle, CheckCircle, Sparkles, ArrowRight, ShoppingBag, Zap, Ruler } from "lucide-react";
 import { SareeProduct } from "@/data/products";
 import { getProductWhatsAppUrl } from "@/lib/whatsapp";
 import { trackWhatsAppClick } from "@/lib/gtm";
 import { useCart } from "@/context/CartContext";
+import SizeChartModal from "@/components/SizeChartModal";
 
 interface ProductQuickViewModalProps {
   product: SareeProduct | null;
@@ -18,12 +19,15 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
   const { addToCart, buyNow } = useCart();
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string | undefined>(undefined);
+  const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
+  const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
 
   // Sync state when product opens
   useEffect(() => {
     if (product) {
       setSelectedImageIdx(0);
       setSelectedColor(product.colors?.[0]?.name);
+      setSelectedSize(product.sizes?.[0]);
     }
   }, [product]);
 
@@ -203,6 +207,40 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                 <span>Ready to Ship</span>
               </span>
             </div>
+
+            {product.sizes && product.sizes.length > 0 && (
+              <div className="mt-3.5 pt-3 border-t border-stone-100 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-stone-800">
+                    Size: <span className="text-[#58111A] font-bold">{selectedSize}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsSizeChartOpen(true)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#58111A] hover:underline cursor-pointer"
+                  >
+                    <Ruler className="w-3 h-3" />
+                    <span>Size Chart</span>
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {product.sizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold transition cursor-pointer ${
+                        selectedSize === size
+                          ? "bg-stone-900 text-white border-stone-900"
+                          : "bg-white text-stone-700 border-stone-300 hover:border-[#58111A]"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Actions: Add to Cart, Buy Now, View Details & WhatsApp Direct */}
@@ -212,7 +250,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                 type="button"
                 disabled={!isVariantInStock}
                 onClick={() => {
-                  addToCart(product, selectedColor, 1);
+                  addToCart(product, selectedColor, 1, selectedSize);
                   onClose();
                 }}
                 className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white font-semibold text-xs transition cursor-pointer disabled:cursor-not-allowed"
@@ -226,7 +264,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                 disabled={!isVariantInStock}
                 onClick={() => {
                   onClose();
-                  buyNow(product, selectedColor, 1);
+                  buyNow(product, selectedColor, 1, selectedSize);
                 }}
                 className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-[#FAF3E3] hover:bg-[#F3E6C8] disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#D4B475] disabled:border-stone-200 font-semibold text-xs transition cursor-pointer disabled:cursor-not-allowed"
               >
@@ -276,6 +314,11 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
           </div>
         </div>
       </div>
+
+      <SizeChartModal
+        isOpen={isSizeChartOpen}
+        onClose={() => setIsSizeChartOpen(false)}
+      />
     </div>
   );
 }

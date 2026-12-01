@@ -27,6 +27,7 @@ export async function GET() {
     fabric: d.fabric ?? "",
     images: d.images ?? [],
     colors: (d.colors as ProductColor[] | undefined) ?? [],
+    sizes: (d.sizes as string[] | undefined) ?? [],
     trending: Boolean(d.trending),
     featured: Boolean(d.featured),
     isActive: d.isActive !== false,
@@ -52,6 +53,7 @@ export async function POST(req: NextRequest) {
       fabric?: string;
       images?: string[];
       colors?: ProductColor[];
+      sizes?: string[];
       trending?: boolean;
       featured?: boolean;
     };
@@ -76,6 +78,7 @@ export async function POST(req: NextRequest) {
     const db = await getDb();
     const now = new Date();
     const colors = Array.isArray(body.colors) ? body.colors : [];
+    const sizes = Array.isArray(body.sizes) ? body.sizes : [];
 
     const inserted = await db.collection("products").insertOne({
       slug,
@@ -89,6 +92,7 @@ export async function POST(req: NextRequest) {
       fabric: body.fabric?.trim() || null,
       images: Array.isArray(body.images) ? body.images : [],
       colors,
+      ...(sizes.length > 0 ? { sizes } : {}),
       trending: Boolean(body.trending),
       featured: Boolean(body.featured),
       isActive: true,

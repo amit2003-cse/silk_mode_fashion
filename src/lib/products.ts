@@ -27,6 +27,7 @@ interface DbProductDoc {
   weight?: string | null;
   images: string[];
   colors?: ProductColor[];
+  sizes?: string[];
   trending?: boolean;
   featured?: boolean;
   isActive?: boolean;
@@ -55,6 +56,7 @@ export function mapDbProductToSaree(doc: DbProductDoc): SareeProduct {
     weight: doc.weight ?? undefined,
     images: doc.images ?? [],
     colors,
+    ...(doc.sizes && doc.sizes.length > 0 ? { sizes: doc.sizes } : {}),
     trending: Boolean(doc.trending),
     featured: Boolean(doc.featured),
     inStock: doc.isActive !== false && hasAnyStock,
