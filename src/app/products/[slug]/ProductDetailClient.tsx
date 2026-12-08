@@ -109,18 +109,74 @@ export default function ProductDetailClient({
     }
   };
 
-  // Desktop Hover Zoom & Lightbox Zoom states
+  // Desktop Hover Zoom & Smooth 500% Lightbox Zoom states/refs
   const [isHoverZooming, setIsHoverZooming] = useState(false);
   const [hoverOrigin, setHoverOrigin] = useState({ x: 50, y: 50 });
   const [lightboxZoom, setLightboxZoom] = useState(1);
-  const [lightboxPan, setLightboxPan] = useState({ x: 0, y: 0 });
+  const zoomRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const lightboxImgRef = useRef<HTMLDivElement | null>(null);
+  const lightboxBoxRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
   const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
-  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const pinchStartRef = useRef<{
+    dist: number;
+    zoom: number;
+    panX: number;
+    panY: number;
+    midX: number;
+    midY: number;
+  } | null>(null);
+  const swipeStartXRef = useRef<number | null>(null);
   const lastTapRef = useRef<number>(0);
 
+  const clampPan = (px: number, py: number, z: number) => {
+    const box = lightboxBoxRef.current;
+    if (!box || z <= 1) return { x: 0, y: 0 };
+    const maxX = ((z - 1) * box.clientWidth) / 2;
+    const maxY = ((z - 1) * box.clientHeight) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, px)),
+      y: Math.max(-maxY, Math.min(maxY, py)),
+    };
+  };
+
+  const applyTransform = (animate: boolean) => {
+    const el = lightboxImgRef.current;
+    if (!el) return;
+    el.style.transition = animate ? "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+    el.style.transform = `translate3d(${panRef.current.x}px, ${panRef.current.y}px, 0) scale(${zoomRef.current})`;
+  };
+
+  const setZoomSmooth = (nextZoom: number, animate = true, anchorX?: number, anchorY?: number) => {
+    const clamped = Math.max(1, Math.min(5, nextZoom));
+    const prevZoom = zoomRef.current;
+    if (clamped === 1) {
+      panRef.current = { x: 0, y: 0 };
+    } else if (anchorX !== undefined && anchorY !== undefined && prevZoom > 0) {
+      const ratio = clamped / prevZoom;
+      const nextPan = clampPan(
+        anchorX - (anchorX - panRef.current.x) * ratio,
+        anchorY - (anchorY - panRef.current.y) * ratio,
+        clamped
+      );
+      panRef.current = nextPan;
+    } else {
+      panRef.current = clampPan(panRef.current.x, panRef.current.y, clamped);
+    }
+    zoomRef.current = clamped;
+    applyTransform(animate);
+    setLightboxZoom(Math.round(clamped * 100) / 100);
+  };
+
   useEffect(() => {
+    zoomRef.current = 1;
+    panRef.current = { x: 0, y: 0 };
     setLightboxZoom(1);
-    setLightboxPan({ x: 0, y: 0 });
+    applyTransform(false);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, [selectedImageIdx, isLightboxOpen]);
 
   // Mouse Drag & Hover Zoom handlers for desktop preview
@@ -163,14 +219,6 @@ export default function ProductDetailClient({
     setIsMouseDown(false);
     setMouseStartX(null);
     setIsHoverZooming(false);
-  };
-
-  const updateLightboxZoom = (nextZoom: number) => {
-    const clamped = Math.max(1, Math.min(3, Math.round(nextZoom * 10) / 10));
-    setLightboxZoom(clamped);
-    if (clamped === 1) {
-      setLightboxPan({ x: 0, y: 0 });
-    }
   };
 
   // Format pricing
@@ -310,7 +358,6 @@ export default function ProductDetailClient({
                 <span className="hidden md:inline">Hover to zoom · Click to enlarge</span>
                 <span className="md:hidden">Tap to zoom</span>
               </div>
-
               {/* Prev / Next Navigation Arrows */}
               {product.images && product.images.length > 1 && (
                 <>
@@ -380,15 +427,6 @@ export default function ProductDetailClient({
                     <Share2 className="w-4 h-4" />
                   )}
                 </button>
-              </div>
-
-              {/* Click to Zoom Pill Indicator */}
-              <div
-                onClick={() => setIsLightboxOpen(true)}
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-xs px-3.5 py-1.5 rounded-full text-[11px] font-medium text-stone-700 shadow-xs flex items-center space-x-1.5 opacity-90 hover:opacity-100 cursor-pointer transition z-10"
-              >
-                <Maximize2 className="w-3 h-3 text-[#58111A]" />
-                <span>Tap to view full resolution</span>
               </div>
             </div>
 
@@ -823,75 +861,45 @@ export default function ProductDetailClient({
         )}
       </main>
 
-      {/* ================= FULL-SCREEN IMAGE LIGHTBOX MODAL ================= */}
+      {/* ================= VASTRAANG-STYLE FULLSCREEN ZOOM VIEWER (UP TO 500%) ================= */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 backdrop-blur-md animate-fade-in select-none touch-none"
+          className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-between select-none touch-none animate-fade-in"
           onClick={() => setIsLightboxOpen(false)}
-          onTouchStart={(e) => {
-            if (e.touches.length === 2) {
-              const dx = e.touches[0].clientX - e.touches[1].clientX;
-              const dy = e.touches[0].clientY - e.touches[1].clientY;
-              pinchStartRef.current = { dist: Math.hypot(dx, dy), zoom: lightboxZoom };
-            } else if (lightboxZoom === 1) {
-              handleTouchStart(e);
-            }
-          }}
-          onTouchMove={(e) => {
-            if (e.touches.length === 2 && pinchStartRef.current) {
-              const dx = e.touches[0].clientX - e.touches[1].clientX;
-              const dy = e.touches[0].clientY - e.touches[1].clientY;
-              const dist = Math.hypot(dx, dy);
-              const ratio = dist / Math.max(1, pinchStartRef.current.dist);
-              updateLightboxZoom(pinchStartRef.current.zoom * ratio);
-            } else if (lightboxZoom === 1) {
-              handleTouchMove(e);
-            }
-          }}
-          onTouchEnd={(e) => {
-            if (e.touches.length < 2) {
-              pinchStartRef.current = null;
-            }
-            if (lightboxZoom === 1) {
-              handleTouchEnd();
-            }
-          }}
         >
-          {/* Top Zoom & Close Toolbar */}
-          <div
-            className="absolute top-4 right-4 left-4 flex items-center justify-between z-30 pointer-events-none"
-          >
+          {/* Top Bar: Zoom Controls (Left) & Close Button (Right) */}
+          <div className="w-full flex items-center justify-between px-4 pt-4 pb-2 z-30 pointer-events-none">
             <div
-              className="flex items-center gap-1.5 bg-white/15 backdrop-blur-md rounded-full px-2.5 py-1.5 border border-white/20 pointer-events-auto"
+              className="flex items-center gap-1 bg-white/95 backdrop-blur-md rounded-full px-2 py-1 border border-stone-200 shadow-sm pointer-events-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
-                onClick={() => updateLightboxZoom(lightboxZoom - 0.5)}
+                onClick={() => setZoomSmooth(zoomRef.current - 0.5, true)}
                 disabled={lightboxZoom <= 1}
                 aria-label="Zoom out"
-                className="w-8 h-8 rounded-full hover:bg-white/20 disabled:opacity-40 text-white flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
+                className="w-8 h-8 rounded-full hover:bg-stone-100 disabled:opacity-35 text-stone-700 flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
-              <span className="text-xs font-bold text-white min-w-[44px] text-center">
+              <span className="text-xs font-bold text-stone-800 min-w-[44px] text-center">
                 {Math.round(lightboxZoom * 100)}%
               </span>
               <button
                 type="button"
-                onClick={() => updateLightboxZoom(lightboxZoom + 0.5)}
-                disabled={lightboxZoom >= 3}
+                onClick={() => setZoomSmooth(zoomRef.current + 0.5, true)}
+                disabled={lightboxZoom >= 5}
                 aria-label="Zoom in"
-                className="w-8 h-8 rounded-full hover:bg-white/20 disabled:opacity-40 text-white flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
+                className="w-8 h-8 rounded-full hover:bg-stone-100 disabled:opacity-35 text-stone-700 flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
               {lightboxZoom > 1 && (
                 <button
                   type="button"
-                  onClick={() => updateLightboxZoom(1)}
+                  onClick={() => setZoomSmooth(1, true)}
                   aria-label="Reset zoom"
-                  className="ml-1 px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[11px] font-semibold text-white transition cursor-pointer"
+                  className="ml-0.5 px-2.5 py-1 rounded-full bg-stone-100 hover:bg-stone-200 text-[11px] font-semibold text-stone-700 transition cursor-pointer"
                 >
                   Reset
                 </button>
@@ -902,74 +910,143 @@ export default function ProductDetailClient({
               type="button"
               onClick={() => setIsLightboxOpen(false)}
               aria-label="Close Lightbox"
-              className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer pointer-events-auto"
+              className="w-10 h-10 rounded-full bg-white border border-stone-200 shadow-sm hover:bg-stone-50 text-stone-800 flex items-center justify-center transition cursor-pointer pointer-events-auto"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Prev / Next buttons in Lightbox */}
-          {product.images && product.images.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goToPrevImage();
-                }}
-                aria-label="Previous image"
-                className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer z-30"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goToNextImage();
-                }}
-                aria-label="Next image"
-                className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer z-30"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-            </>
-          )}
-
+          {/* Center Full-Bleed Smooth Pinch & Pan Canvas */}
           <div
-            className={`relative w-full max-w-3xl max-h-[82vh] aspect-[3/4] sm:aspect-[4/5] overflow-hidden rounded-lg ${
+            ref={lightboxBoxRef}
+            className={`relative w-full flex-1 overflow-hidden flex items-center justify-center ${
               lightboxZoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
             }`}
             onClick={(e) => e.stopPropagation()}
             onWheel={(e) => {
               e.preventDefault();
-              updateLightboxZoom(lightboxZoom + (e.deltaY < 0 ? 0.25 : -0.25));
+              const rect = e.currentTarget.getBoundingClientRect();
+              const ax = e.clientX - (rect.left + rect.width / 2);
+              const ay = e.clientY - (rect.top + rect.height / 2);
+              const factor = e.deltaY < 0 ? 1.18 : 0.85;
+              setZoomSmooth(zoomRef.current * factor, false, ax, ay);
             }}
-            onDoubleClick={() => updateLightboxZoom(lightboxZoom > 1 ? 1 : 2.5)}
-            onPointerDown={(e) => {
-              if (e.pointerType === "touch") {
+            onDoubleClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const ax = e.clientX - (rect.left + rect.width / 2);
+              const ay = e.clientY - (rect.top + rect.height / 2);
+              setZoomSmooth(zoomRef.current > 1 ? 1 : 2.5, true, ax, ay);
+            }}
+            onTouchStart={(e) => {
+              if (e.touches.length === 2) {
+                panStartRef.current = null;
+                swipeStartXRef.current = null;
+                const t0 = e.touches[0];
+                const t1 = e.touches[1];
+                const rect = e.currentTarget.getBoundingClientRect();
+                const midX = (t0.clientX + t1.clientX) / 2 - (rect.left + rect.width / 2);
+                const midY = (t0.clientY + t1.clientY) / 2 - (rect.top + rect.height / 2);
+                pinchStartRef.current = {
+                  dist: Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY),
+                  zoom: zoomRef.current,
+                  panX: panRef.current.x,
+                  panY: panRef.current.y,
+                  midX,
+                  midY,
+                };
+              } else if (e.touches.length === 1) {
                 const now = Date.now();
-                if (now - lastTapRef.current < 280) {
-                  updateLightboxZoom(lightboxZoom > 1 ? 1 : 2.5);
+                const t = e.touches[0];
+                if (now - lastTapRef.current < 260) {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const ax = t.clientX - (rect.left + rect.width / 2);
+                  const ay = t.clientY - (rect.top + rect.height / 2);
+                  setZoomSmooth(zoomRef.current > 1 ? 1 : 2.5, true, ax, ay);
+                  lastTapRef.current = 0;
+                  return;
                 }
                 lastTapRef.current = now;
+
+                if (zoomRef.current > 1) {
+                  panStartRef.current = {
+                    x: t.clientX,
+                    y: t.clientY,
+                    panX: panRef.current.x,
+                    panY: panRef.current.y,
+                  };
+                } else {
+                  swipeStartXRef.current = t.clientX;
+                }
               }
-              if (lightboxZoom > 1) {
+            }}
+            onTouchMove={(e) => {
+              if (e.touches.length === 2 && pinchStartRef.current) {
+                const t0 = e.touches[0];
+                const t1 = e.touches[1];
+                const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+                const start = pinchStartRef.current;
+                const nextZoom = Math.max(1, Math.min(5, start.zoom * (dist / Math.max(1, start.dist))));
+                const ratio = nextZoom / start.zoom;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const curMidX = (t0.clientX + t1.clientX) / 2 - (rect.left + rect.width / 2);
+                const curMidY = (t0.clientY + t1.clientY) / 2 - (rect.top + rect.height / 2);
+                const rawPanX = curMidX - (start.midX - start.panX) * ratio;
+                const rawPanY = curMidY - (start.midY - start.panY) * ratio;
+
+                zoomRef.current = nextZoom;
+                panRef.current = clampPan(rawPanX, rawPanY, nextZoom);
+                if (rafRef.current) cancelAnimationFrame(rafRef.current);
+                rafRef.current = requestAnimationFrame(() => applyTransform(false));
+              } else if (e.touches.length === 1 && zoomRef.current > 1 && panStartRef.current) {
+                const t = e.touches[0];
+                panRef.current = clampPan(
+                  panStartRef.current.panX + (t.clientX - panStartRef.current.x),
+                  panStartRef.current.panY + (t.clientY - panStartRef.current.y),
+                  zoomRef.current
+                );
+                if (rafRef.current) cancelAnimationFrame(rafRef.current);
+                rafRef.current = requestAnimationFrame(() => applyTransform(false));
+              }
+            }}
+            onTouchEnd={(e) => {
+              if (pinchStartRef.current && e.touches.length < 2) {
+                pinchStartRef.current = null;
+                setLightboxZoom(Math.round(zoomRef.current * 100) / 100);
+                if (zoomRef.current <= 1.03) {
+                  setZoomSmooth(1, true);
+                }
+              }
+              if (e.touches.length === 0) {
+                if (zoomRef.current === 1 && swipeStartXRef.current !== null && e.changedTouches[0]) {
+                  const dx = swipeStartXRef.current - e.changedTouches[0].clientX;
+                  if (Math.abs(dx) > 45) {
+                    if (dx > 0) goToNextImage();
+                    else goToPrevImage();
+                  }
+                }
+                panStartRef.current = null;
+                swipeStartXRef.current = null;
+              }
+            }}
+            onPointerDown={(e) => {
+              if (e.pointerType === "mouse" && zoomRef.current > 1) {
                 panStartRef.current = {
                   x: e.clientX,
                   y: e.clientY,
-                  panX: lightboxPan.x,
-                  panY: lightboxPan.y,
+                  panX: panRef.current.x,
+                  panY: panRef.current.y,
                 };
               }
             }}
             onPointerMove={(e) => {
-              if (lightboxZoom > 1 && panStartRef.current) {
-                setLightboxPan({
-                  x: panStartRef.current.panX + (e.clientX - panStartRef.current.x),
-                  y: panStartRef.current.panY + (e.clientY - panStartRef.current.y),
-                });
+              if (e.pointerType === "mouse" && zoomRef.current > 1 && panStartRef.current) {
+                panRef.current = clampPan(
+                  panStartRef.current.panX + (e.clientX - panStartRef.current.x),
+                  panStartRef.current.panY + (e.clientY - panStartRef.current.y),
+                  zoomRef.current
+                );
+                if (rafRef.current) cancelAnimationFrame(rafRef.current);
+                rafRef.current = requestAnimationFrame(() => applyTransform(false));
               }
             }}
             onPointerUp={() => {
@@ -979,24 +1056,55 @@ export default function ProductDetailClient({
               panStartRef.current = null;
             }}
           >
-            <Image
-              key={activeImage}
-              src={activeImage}
-              alt={product.name}
-              fill
-              style={{
-                transform: `translate3d(${lightboxPan.x}px, ${lightboxPan.y}px, 0) scale(${lightboxZoom})`,
-              }}
-              className="object-contain pointer-events-none transition-transform duration-75 ease-out"
-            />
+            <div
+              ref={lightboxImgRef}
+              className="relative w-full h-full max-w-4xl max-h-[82vh] will-change-transform"
+            >
+              <Image
+                key={activeImage}
+                src={activeImage}
+                alt={product.name}
+                fill
+                priority
+                sizes="100vw"
+                className="object-contain pointer-events-none select-none"
+              />
+            </div>
           </div>
 
-          <p className="mt-4 text-xs text-white/70 font-medium text-center">
-            {product.name} · ({selectedImageIdx + 1} of {product.images.length}) ·{" "}
-            {lightboxZoom > 1
-              ? "Drag to pan · Double-tap or Reset to zoom out"
-              : "Pinch, scroll, double-tap or use + / - to zoom"}
-          </p>
+          {/* Bottom Vastraang-style Navigation Pill */}
+          <div
+            className="w-full flex items-center justify-center pb-5 pt-2 z-30 pointer-events-none"
+          >
+            <div
+              className="flex items-center gap-4 bg-white border border-stone-200 shadow-md rounded-full px-4 py-2 pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {product.images && product.images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={goToPrevImage}
+                  aria-label="Previous image"
+                  className="p-1 text-stone-700 hover:text-[#58111A] transition cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              )}
+              <span className="text-xs font-semibold text-stone-800 tracking-wide">
+                {selectedImageIdx + 1} / {product.images.length}
+              </span>
+              {product.images && product.images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={goToNextImage}
+                  aria-label="Next image"
+                  className="p-1 text-stone-700 hover:text-[#58111A] transition cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
