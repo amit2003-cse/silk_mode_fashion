@@ -63,7 +63,8 @@ export default function ContactPage() {
                 <span>Location</span>
               </div>
               <p className="text-stone-600 text-xs">
-                {brand.name}, Textile Market Hub, Surat, Gujarat, India
+                {brand.name}<br />
+                {brand.fullAddress}
               </p>
             </div>
 

@@ -42,9 +42,7 @@ const structuredData = {
       telephone: `+${WHATSAPP_COUNTRY_CODE}${CLIENT_PHONE}`,
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Surat",
-        addressRegion: "Gujarat",
-        addressCountry: "IN",
+        ...brand.address,
       },
     },
     {

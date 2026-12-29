@@ -134,23 +134,15 @@ export default function Header({ onSelectProduct }: HeaderProps) {
             </div>
 
             <div className="lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0 shrink-0">
-              <Link href="/" className="group flex flex-col items-center justify-center py-0.5">
-                <div className="relative h-10 w-32 sm:h-11 sm:w-36 lg:h-11.5 overflow-hidden">
-                  <Image
-                    src={brand.lotus}
-                    alt=""
-                    fill
-                    priority
-                    sizes="144px"
-                    className="object-cover transition-transform duration-200 group-hover:scale-105"
-                  />
-                </div>
-                <span className="mt-1.5 font-serif-luxury text-[15.5px] sm:text-[16.5px] lg:text-[16px] font-extrabold tracking-[0.22em] max-[380px]:tracking-[0.12em] max-[380px]:text-[13px] text-[#1F1E1D] uppercase leading-none group-hover:text-[#58111A] transition-colors">
-                  {brand.shortName}
-                </span>
-                <span className="mt-1 text-[10px] sm:text-[10.5px] tracking-[0.38em] text-[#554E46] uppercase font-bold leading-none">
-                  Fashion
-                </span>
+              <Link href="/" className="block w-[min(38vw,154px)] sm:w-40 lg:w-44">
+                <Image
+                  src={brand.navbarLogo}
+                  alt={brand.name}
+                  width={1504}
+                  height={684}
+                  priority
+                  className="h-auto w-full translate-y-[7%]"
+                />
               </Link>
             </div>
 

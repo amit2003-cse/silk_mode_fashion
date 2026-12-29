@@ -4,7 +4,7 @@ import { brand } from "@/config/brand";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MessageCircle, Phone, Mail, ChevronDown } from "lucide-react";
+import { MessageCircle, Phone, Mail, MapPin, ChevronDown } from "lucide-react";
 import { CLIENT_PHONE, getGeneralWhatsAppUrl } from "@/lib/whatsapp";
 import { trackWhatsAppClick } from "@/lib/gtm";
 
@@ -51,6 +51,11 @@ export default function Footer() {
 
             {/* Direct Contact Details */}
             <div className="pt-2 space-y-2 text-xs sm:text-sm">
+              <address className="flex items-start gap-3 max-w-md not-italic leading-relaxed">
+                <MapPin className="mt-0.5 w-4 h-4 shrink-0 text-[#D4AF37]" />
+                {brand.fullAddress}
+              </address>
+
               <div className="flex items-center space-x-3">
                 <Phone className="w-4 h-4 text-[#D4AF37]" />
                 <a href={`tel:+91${CLIENT_PHONE}`} className="hover:text-[#D4AF37] transition font-medium">
