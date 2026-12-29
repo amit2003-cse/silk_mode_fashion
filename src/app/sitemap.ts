@@ -1,8 +1,9 @@
+import { brand } from "@/config/brand";
 import type { MetadataRoute } from 'next';
 import { PRODUCTS_DATA } from '@/data/products';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www.silkmodefashion.in';
+  const baseUrl = brand.siteUrl;
 
   // 1. Important public static pages
   const staticRoutes: MetadataRoute.Sitemap = [

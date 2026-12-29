@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useEffect, useRef, useState } from "react";
 import { X, Phone, ShieldCheck, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -171,7 +172,7 @@ export default function LoginModal() {
 
         <div className="text-center mb-5">
           <p className="text-[11px] uppercase tracking-[0.22em] text-[#58111A] font-semibold">
-            SilkMode Fashion
+            {brand.name}
           </p>
           <h2 className="font-serif-luxury text-2xl font-bold text-stone-900 mt-1">
             Sign In to Your Account

@@ -1,6 +1,7 @@
+import { brand } from "@/config/brand";
 export const CLIENT_PHONE = "7359345438";
 export const WHATSAPP_COUNTRY_CODE = "91";
-export const BRAND_NAME = "Silk Mode Fashion";
+export const BRAND_NAME = brand.name;
 
 export interface WhatsAppProductParams {
   name: string;

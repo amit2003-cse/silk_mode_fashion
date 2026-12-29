@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { setSessionCookie, signSessionToken, UserRole } from "@/lib/auth";
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     }
 
     const email = tokenInfo.email.toLowerCase();
-    const adminEmail = (process.env.ADMIN_EMAIL || "silkmodefashion06@gmail.com").toLowerCase();
+    const adminEmail = (process.env.ADMIN_EMAIL || brand.adminEmailFallback).toLowerCase();
     const now = new Date();
 
     const db = await getDb();

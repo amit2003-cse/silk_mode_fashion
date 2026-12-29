@@ -1,6 +1,6 @@
-# Implementation Plan: Silk Mode Fashion — Premium Saree Brand Homepage
+# Implementation Plan: Hirvansham Fashion — Premium Saree Brand Homepage
 
-**Brand Name:** Silk Mode Fashion  
+**Brand Name:** Hirvansham Fashion
 **WhatsApp / Contact:** +91 7359345438  
 **Design Reference:** Inspired by vastrang.in (Luxury Indian ethnic wear aesthetic)  
 **Budget Scope:** ₹15,000 Premium Frontend Catalogue  
@@ -42,7 +42,7 @@ webdev/
 │   │   ├── ProductModal.tsx  # Quick view modal for product details
 │   │   ├── PromoBanner.tsx   # Full-width handloom heritage banner
 │   │   ├── TrustFeatures.tsx # Why Choose Us (Authentic weaves, WhatsApp assistance)
-│   │   ├── BrandStory.tsx    # About Silk Mode Fashion
+│   │   ├── BrandStory.tsx    # About Hirvansham Fashion
 │   │   ├── InstagramGrid.tsx # Curated editorial Instagram grid
 │   │   └── Footer.tsx        # Luxury footer with contact 7359345438 & links
 │   ├── data/
@@ -77,7 +77,7 @@ webdev/
 ### Step 4: Component Implementation (Top to Bottom)
 1. **Announcement Bar:** Subtle gold/maroon banner with customizable announcement.
 2. **Header & Navigation:** 
-   - Silk Mode Fashion branding.
+   - Hirvansham Fashion branding.
    - Links: Home, New Arrivals, Collections, About Us, Contact.
    - Interactive Search overlay.
    - Direct WhatsApp shortcut to `+91 7359345438`.
@@ -96,7 +96,7 @@ webdev/
    - Curated selection of top-rated handcrafted sarees.
 8. **Why Choose Us:**
    - 4 key pillars: Authentic Handloom Weaves, Direct Artisan Craftsmanship, Dedicated WhatsApp Assistance, Safe All-India Delivery.
-9. **About Silk Mode Fashion:**
+9. **About Hirvansham Fashion:**
    - Split editorial layout showcasing brand roots, dedication to pure fabrics and timeless style.
 10. **Instagram Grid:**
     - High-aesthetic 6-image curated gallery with Instagram profile link.

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/images/da66b080-7b45-45d1-bba8-14e0583018dc.png" alt="SilkMode Fashion Emblem" width="84" />
+<img src="public/images/hirvansham-emblem.png" alt="Hirvansham Fashion Emblem" width="84" />
 
-# SilkMode Fashion
+# Hirvansham Fashion
 
 ### *Handcrafted Silk Sarees, Salwar Suits & Bridal Ethnic Wear — Direct from Surat*
 
@@ -20,7 +20,7 @@
 
 ## ✨ About the Platform
 
-**SilkMode Fashion** is a full-stack, serverless e-commerce storefront engineered for mobile-first Indian ethnic wear shopping. Built with **Next.js App Router**, **MongoDB Atlas**, **Cloudflare R2**, and **Cloudflare Workers (OpenNext)**, it delivers fast edge rendering, colour-and-size variant shopping, hybrid cart synchronization, Razorpay + COD checkout, and a role-protected Admin Dashboard.
+**Hirvansham Fashion** is a full-stack, serverless e-commerce storefront engineered for mobile-first Indian ethnic wear shopping. Built with **Next.js App Router**, **MongoDB Atlas**, **Cloudflare R2**, and **Cloudflare Workers (OpenNext)**, it delivers fast edge rendering, colour-and-size variant shopping, hybrid cart synchronization, Razorpay + COD checkout, and a role-protected Admin Dashboard.
 
 ---
 
@@ -101,7 +101,7 @@ flowchart LR
 ## 📁 Project Structure
 
 ```text
-silk_mode_fashion/
+hirvansham_fashion/
 ├── public/images/                 # Brand logo, hero & editorial banners
 ├── src/
 │   ├── app/
@@ -189,6 +189,6 @@ npm run cf:deploy
 
 <div align="center">
 
-Crafted for **SilkMode Fashion, Surat** · Support: `+91 7359345438` · `silkmodefashion06@gmail.com`
+Crafted for **Hirvansham Fashion, Surat** · Support: `+91 7359345438` · `silkmodefashion06@gmail.com`
 
 </div>

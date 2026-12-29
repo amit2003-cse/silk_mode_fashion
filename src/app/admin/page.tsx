@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -302,7 +303,7 @@ export default function AdminPage() {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
     doc.setTextColor(88, 17, 26); // #58111A
-    doc.text("SILK MODE FASHION", 15, y);
+    doc.text(brand.name.toUpperCase(), 15, y);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9.5);
@@ -511,7 +512,7 @@ export default function AdminPage() {
               403 — Access Denied
             </h1>
             <p className="text-xs text-stone-600 mt-1 mb-5">
-              This panel is restricted to SilkMode Fashion administrators.
+              This panel is restricted to {brand.name} administrators.
             </p>
             <Link
               href="/"
@@ -525,7 +526,7 @@ export default function AdminPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <p className="text-[11px] uppercase tracking-widest text-[#58111A] font-semibold">
-                  SilkMode Management
+                  {brand.shortName} Management
                 </p>
                 <h1 className="font-serif-luxury text-3xl font-bold text-stone-900">
                   Admin Dashboard

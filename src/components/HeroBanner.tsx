@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,13 +22,13 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: 1,
     tagline: "DIRECT FROM SURAT WEAVERS",
-    title: "SilkMode Fashion",
+    title: brand.name,
     titleHighlight: "Surat Sarees & Lehengas",
     subtitle: "Authentic Surat handlooms, royal bridal couture, and pure Kanjivaram zari tissue weaves crafted by master artisans at direct manufacturer prices.",
     ctaText: "EXPLORE COLLECTION",
     ctaLink: "/collections",
     desktopImage: "/images/products/kanjivaram-zari-tissue-4.jpg",
-    imageAlt: "SilkMode Fashion Surat - Handcrafted Silk Sarees & Bridal Ethnic Wear",
+    imageAlt: `${brand.name} Surat - Handcrafted Silk Sarees & Bridal Ethnic Wear`,
   },
   {
     id: 2,
@@ -38,7 +39,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaText: "VIEW LEHENGA • ₹18,999",
     ctaLink: "/products/bridal-lehenga-choli-gadhwal-silk-crystal-beads-work",
     desktopImage: "/images/products/bridal-lehenga-3116b-front.jpg",
-    imageAlt: "SilkMode Fashion Surat - Royal Bridal Gadhwal Silk Lehenga Choli",
+    imageAlt: `${brand.name} Surat - Royal Bridal Gadhwal Silk Lehenga Choli`,
   },
 ];
 

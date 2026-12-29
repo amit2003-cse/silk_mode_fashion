@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -381,7 +382,7 @@ export default function OrderDetailPage() {
                 </p>
                 <a
                   href={`https://wa.me/917359345438?text=${encodeURIComponent(
-                    `Namaste SilkMode Fashion! I want to request a return for Order ID: ${order.orderNumber}. Sharing my 360° unboxing video.`
+                    `Namaste ${brand.name}! I want to request a return for Order ID: ${order.orderNumber}. Sharing my 360° unboxing video.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

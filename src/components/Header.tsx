@@ -1,12 +1,11 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Menu, X, ArrowRight, MessageCircle, User, ShoppingBag } from "lucide-react";
+import { Search, Menu, X, ArrowRight, User, ShoppingBag } from "lucide-react";
 import { PRODUCTS_DATA, SareeProduct } from "@/data/products";
-import { getGeneralWhatsAppUrl } from "@/lib/whatsapp";
-import { trackWhatsAppClick } from "@/lib/gtm";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
@@ -134,23 +133,23 @@ export default function Header({ onSelectProduct }: HeaderProps) {
               </button>
             </div>
 
-            {/* Brand Logo - Vastrang style (Golden Emblem on top + Brand name below) */}
-            <div className="lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0 flex items-center justify-center z-10 shrink-0">
-              <Link href="/" className="flex flex-col items-center justify-center group py-0.5 shrink-0">
-                <div className="relative w-10 h-10 sm:w-11 sm:h-11 lg:w-11.5 lg:h-11.5 transition-transform group-hover:scale-105 duration-200">
+            <div className="lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0 shrink-0">
+              <Link href="/" className="group flex flex-col items-center justify-center py-0.5">
+                <div className="relative h-10 w-32 sm:h-11 sm:w-36 lg:h-11.5 overflow-hidden">
                   <Image
-                    src="/images/da66b080-7b45-45d1-bba8-14e0583018dc.png"
-                    alt="SilkMode Fashion Surat - Handcrafted Sarees & Ethnic Wear Logo"
+                    src={brand.lotus}
+                    alt=""
                     fill
-                    className="object-contain"
                     priority
+                    sizes="144px"
+                    className="object-cover transition-transform duration-200 group-hover:scale-105"
                   />
                 </div>
-                <span className="font-serif-luxury text-[15.5px] sm:text-[16.5px] lg:text-[16px] font-extrabold tracking-[0.22em] text-[#1F1E1D] uppercase leading-none mt-1.5 group-hover:text-[#58111A] transition-colors text-center whitespace-nowrap">
-                  SILK MODE
+                <span className="mt-1.5 font-serif-luxury text-[15.5px] sm:text-[16.5px] lg:text-[16px] font-extrabold tracking-[0.22em] max-[380px]:tracking-[0.12em] max-[380px]:text-[13px] text-[#1F1E1D] uppercase leading-none group-hover:text-[#58111A] transition-colors">
+                  {brand.shortName}
                 </span>
-                <span className="text-[10px] sm:text-[10.5px] lg:text-[10.5px] tracking-[0.38em] text-[#554E46] uppercase font-bold leading-none mt-1 text-center whitespace-nowrap">
-                  FASHION
+                <span className="mt-1 text-[10px] sm:text-[10.5px] tracking-[0.38em] text-[#554E46] uppercase font-bold leading-none">
+                  Fashion
                 </span>
               </Link>
             </div>
@@ -168,7 +167,7 @@ export default function Header({ onSelectProduct }: HeaderProps) {
               ))}
             </nav>
 
-            {/* Actions: Search Icon + Account + Cart + Enquire */}
+            {/* Actions: Search Icon + Account + Cart */}
             <div className="flex items-center space-x-1.5 xl:space-x-2 shrink-0">
               {/* Desktop Search Icon Button */}
               <button
@@ -219,19 +218,6 @@ export default function Header({ onSelectProduct }: HeaderProps) {
                   </span>
                 )}
               </button>
-
-              {/* Header WhatsApp Quick Link */}
-              <a
-                href={getGeneralWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackWhatsAppClick({ button_location: "header_desktop" })}
-                className="hidden sm:inline-flex items-center space-x-1.5 bg-[#58111A] hover:bg-[#460D1B] text-white px-3.5 lg:px-4 py-2 rounded-full text-xs font-medium tracking-wide transition shadow-2xs shrink-0"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
-                <span className="hidden xl:inline">Enquire</span>
-                <span className="xl:hidden">Chat</span>
-              </a>
             </div>
           </div>
 
@@ -426,15 +412,15 @@ export default function Header({ onSelectProduct }: HeaderProps) {
                 <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center space-x-3 group">
                   <div className="relative w-10 h-10 shrink-0">
                     <Image
-                      src="/images/da66b080-7b45-45d1-bba8-14e0583018dc.png"
-                      alt="Silk Mode Fashion"
+                      src={brand.emblem}
+                      alt={brand.name}
                       fill
                       className="object-contain"
                     />
                   </div>
                   <div className="flex flex-col">
                     <span className="font-serif-luxury text-base font-bold tracking-[0.22em] text-[#1F1E1D] uppercase leading-tight group-hover:text-[#58111A] transition-colors">
-                      SILK MODE
+                      {brand.shortName}
                     </span>
                     <span className="text-[10px] tracking-[0.35em] text-[#6A635B] uppercase font-semibold leading-tight mt-0.5">
                       FASHION
@@ -467,16 +453,6 @@ export default function Header({ onSelectProduct }: HeaderProps) {
             </div>
 
             <div className="pt-6 border-t border-stone-200 space-y-2">
-              <a
-                href={getGeneralWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackWhatsAppClick({ button_location: "header_mobile_menu" })}
-                className="w-full flex items-center justify-center space-x-2 bg-[#25D366] text-white py-3 rounded-xl font-semibold shadow hover:bg-[#20BE5C] transition"
-              >
-                <MessageCircle className="w-5 h-5" />
-                <span>Enquire on WhatsApp</span>
-              </a>
               <p className="text-center text-xs text-stone-400">Direct Support: +91 7359345438</p>
             </div>
           </div>

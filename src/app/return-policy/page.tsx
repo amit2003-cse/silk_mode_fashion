@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AnnouncementBar from "@/components/AnnouncementBar";
@@ -5,9 +6,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Return, Refund & Cancellation Policy | SilkMode Fashion",
+  title: `Return, Refund & Cancellation Policy | ${brand.name}`,
   description:
-    "Read SilkMode Fashion's pre-shipment cancellation, 3-day return eligibility, and refund policy.",
+    `Read ${brand.name}'s pre-shipment cancellation, 3-day return eligibility, and refund policy.`,
 };
 
 export default function ReturnPolicyPage() {
@@ -20,7 +21,7 @@ export default function ReturnPolicyPage() {
         <div className="bg-white border border-[#E8DEC8] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#58111A] font-semibold">
-              SilkMode Fashion • Surat
+              {brand.name} • Surat
             </p>
             <h1 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-stone-900 mt-1">
               Return, Refund &amp; Cancellation Policy
@@ -118,10 +119,10 @@ export default function ReturnPolicyPage() {
             <p>
               Email us at{" "}
               <a
-                href="mailto:silkmodefashion06@gmail.com"
+                href={`mailto:${brand.email}`}
                 className="text-[#58111A] font-semibold underline"
               >
-                silkmodefashion06@gmail.com
+                {brand.email}
               </a>{" "}
               or call/WhatsApp <strong>+91 7359345438</strong>.
             </p>

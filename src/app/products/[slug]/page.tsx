@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getProductPageDataFromDb } from "@/lib/products";
@@ -15,18 +16,18 @@ export async function generateMetadata({
 
   if (!product) {
     return {
-      title: "Product Not Found | Silk Mode Fashion",
+      title: `Product Not Found | ${brand.name}`,
     };
   }
 
   return {
-    title: `${product.name} | Silk Mode Fashion Surat`,
+    title: `${product.name} | ${brand.name} Surat`,
     description: product.description,
     alternates: {
       canonical: `/products/${product.slug}`,
     },
     openGraph: {
-      title: `${product.name} | Silk Mode Fashion`,
+      title: `${product.name} | ${brand.name}`,
       description: product.description,
       images: [
         {

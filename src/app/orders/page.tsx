@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -147,7 +148,7 @@ export default function OrdersPage() {
                       )}
                       <div className="min-w-0 text-xs">
                         <p className="font-semibold text-stone-800 truncate">
-                          {firstItem?.name || "SilkMode Order"}
+                          {firstItem?.name || `${brand.shortName} Order`}
                         </p>
                         <p className="text-[11px] text-stone-500">
                           {order.items.length > 1

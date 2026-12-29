@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -96,7 +97,7 @@ function GlobalLoaderInner() {
         <div className="bg-white border border-[#E8DEC8] shadow-xl rounded-2xl px-5 py-3.5 flex items-center gap-3">
           <Loader2 className="w-5 h-5 animate-spin text-[#58111A]" />
           <span className="text-xs font-semibold tracking-wide text-stone-800">
-            Loading SilkMode...
+            Loading {brand.shortName}...
           </span>
         </div>
       </div>

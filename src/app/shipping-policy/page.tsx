@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AnnouncementBar from "@/components/AnnouncementBar";
@@ -5,9 +6,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Shipping & Delivery Policy | SilkMode Fashion",
+  title: `Shipping & Delivery Policy | ${brand.name}`,
   description:
-    "Shipping rates (FREE delivery + ₹101 off on Prepaid, ₹99 delivery on COD with no advance), and 4–7 days delivery timelines for SilkMode Fashion Surat.",
+    `Shipping rates (FREE delivery + ₹101 off on Prepaid, ₹99 delivery on COD with no advance), and 4–7 days delivery timelines for ${brand.name} Surat.`,
 };
 
 export default function ShippingPolicyPage() {
@@ -20,7 +21,7 @@ export default function ShippingPolicyPage() {
         <div className="bg-white border border-[#E8DEC8] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#58111A] font-semibold">
-              SilkMode Fashion • Surat
+              {brand.name} • Surat
             </p>
             <h1 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-stone-900 mt-1">
               Shipping &amp; Delivery Policy

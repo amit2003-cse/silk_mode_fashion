@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -129,7 +130,7 @@ export default function MobileBottomNav() {
 
           {/* 4. WhatsApp */}
           <a
-            href={getGeneralWhatsAppUrl("Hello Silk Mode Fashion, I am browsing your website and would like assistance.")}
+            href={getGeneralWhatsAppUrl(`Hello ${brand.name}, I am browsing your website and would like assistance.`)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackWhatsAppClick({ button_location: "mobile_bottom_nav" })}

@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,7 @@ export default function PromotionalBanner() {
       <div className="absolute inset-0 z-0">
         <Image
           src="/images/promo-banner.jpg"
-          alt="SilkMode Fashion Surat - Handloom Weaving Heritage"
+          alt={`${brand.name} Surat - Handloom Weaving Heritage`}
           fill
           className="object-cover object-center opacity-40 scale-105 transition-transform duration-1000"
         />
@@ -33,7 +34,7 @@ export default function PromotionalBanner() {
           </h2>
 
           <p className="mt-4 text-sm sm:text-base text-[#E6DDD0] leading-relaxed">
-            Every saree at SilkMode Fashion Surat is woven with pure mulberry silk yarns, real zari brocades, and weeks of meticulous artisan dedication. Experience heirloom quality crafted for generations at direct manufacturer prices.
+            Every saree at {brand.name} Surat is woven with pure mulberry silk yarns, real zari brocades, and weeks of meticulous artisan dedication. Experience heirloom quality crafted for generations at direct manufacturer prices.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center space-y-3 sm:space-y-0 sm:space-x-4">

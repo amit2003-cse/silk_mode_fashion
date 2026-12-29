@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import React from "react";
 import Image from "next/image";
 
@@ -74,13 +75,13 @@ export default function InstagramSection() {
           {/* Vastrang-style Maroon Pill Button */}
           <div className="mt-4">
             <a
-              href="https://instagram.com"
+              href={brand.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center space-x-2 px-7 py-2.5 rounded-full bg-[#6B3E39] hover:bg-[#542F2B] text-white text-xs sm:text-sm font-medium transition shadow-xs"
             >
               <InstagramIcon className="w-4 h-4" />
-              <span>Follow @silkmodefashion</span>
+              <span>Follow @{brand.instagramHandle}</span>
             </a>
           </div>
         </div>
@@ -90,7 +91,7 @@ export default function InstagramSection() {
           {INSTA_LOOKBOOK.map((item, idx) => (
             <a
               key={idx}
-              href="https://instagram.com"
+              href={brand.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative aspect-square rounded-lg overflow-hidden bg-stone-100 shadow-2xs hover:shadow-md transition"

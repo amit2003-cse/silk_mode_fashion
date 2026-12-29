@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
 import { getActiveProductsFromDb } from "@/lib/products";
@@ -5,12 +6,12 @@ import { getActiveProductsFromDb } from "@/lib/products";
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: "SilkMode Fashion Surat | Pure Handcrafted Silk Sarees & Ethnic Wear",
+  title: `${brand.name} Surat | Pure Handcrafted Silk Sarees & Ethnic Wear`,
   description:
-    "Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from SilkMode Fashion Surat. Direct artisan weaves & all-India delivery.",
+    `Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from ${brand.name} Surat. Direct artisan weaves & all-India delivery.`,
   keywords: [
-    "SilkMode Fashion",
-    "SilkMode Fashion Surat",
+    brand.name,
+    `${brand.name} Surat`,
     "Surat silk sarees",
     "handcrafted sarees Surat",
     "bridal lehenga Surat",
@@ -18,20 +19,20 @@ export const metadata: Metadata = {
     "Surat saree manufacturer",
   ],
   alternates: {
-    canonical: "https://www.silkmodefashion.in/",
+    canonical: `${brand.siteUrl}/`,
   },
   openGraph: {
-    title: "SilkMode Fashion Surat | Pure Handcrafted Silk Sarees & Ethnic Wear",
+    title: `${brand.name} Surat | Pure Handcrafted Silk Sarees & Ethnic Wear`,
     description:
-      "Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from SilkMode Fashion Surat. Direct artisan weaves & all-India delivery.",
-    url: "https://www.silkmodefashion.in/",
-    siteName: "SilkMode Fashion",
+      `Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from ${brand.name} Surat. Direct artisan weaves & all-India delivery.`,
+    url: `${brand.siteUrl}/`,
+    siteName: brand.name,
     images: [
       {
-        url: "https://www.silkmodefashion.in/images/products/kanjivaram-zari-tissue-4.jpg",
+        url: `${brand.siteUrl}/images/products/kanjivaram-zari-tissue-4.jpg`,
         width: 1200,
         height: 630,
-        alt: "SilkMode Fashion Surat - Handcrafted Silk Sarees",
+        alt: `${brand.name} Surat - Handcrafted Silk Sarees`,
       },
     ],
     locale: "en_IN",
@@ -39,10 +40,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SilkMode Fashion Surat | Pure Handcrafted Silk Sarees & Ethnic Wear",
+    title: `${brand.name} Surat | Pure Handcrafted Silk Sarees & Ethnic Wear`,
     description:
-      "Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from SilkMode Fashion Surat. Direct artisan weaves & all-India delivery.",
-    images: ["https://www.silkmodefashion.in/images/products/kanjivaram-zari-tissue-4.jpg"],
+      `Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from ${brand.name} Surat. Direct artisan weaves & all-India delivery.`,
+    images: [`${brand.siteUrl}/images/products/kanjivaram-zari-tissue-4.jpg`],
   },
 };
 

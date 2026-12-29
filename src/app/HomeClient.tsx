@@ -58,7 +58,7 @@ export default function HomeClient({ products = PRODUCTS_DATA }: HomeClientProps
       {/* 6. "Our customers love us" - 2 Rows of Moving Review Cards */}
       <CustomerReviews />
 
-      {/* 7. "Discover Timeless Elegance with Silk Mode Fashion" with Gold Brush Underline */}
+      {/* 7. "Discover Timeless Elegance" with Gold Brush Underline */}
       <BrandElegance />
 
       {/* 8. Handloom Heritage Promotional Banner */}
@@ -70,7 +70,7 @@ export default function HomeClient({ products = PRODUCTS_DATA }: HomeClientProps
       {/* 10. Why Choose Us Trust Pillars */}
       <WhyChooseUs />
 
-      {/* 11. Silk Mode Fashion Brand Heritage Story */}
+      {/* 11. Brand Heritage Story */}
       <BrandStory />
 
       {/* 12. Luxury Wine/Maroon Footer with Contact +91 7359345438 */}

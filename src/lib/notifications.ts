@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 export async function sendSmsNotification(phone: string | undefined, message: string): Promise<void> {
   if (!phone) return;
   const apiKey = process.env.TWOFACTOR_API_KEY?.trim();
@@ -34,7 +35,10 @@ export async function sendEmailNotification(params: {
     return;
   }
 
-  const from = process.env.RESEND_FROM_EMAIL || "SilkMode Fashion <orders@silkmodefashion.in>";
+  // Older deployments store a display name alongside the sender address.
+  const sender = process.env.RESEND_FROM_EMAIL?.trim() || brand.ordersEmail;
+  const address = sender.match(/<([^>]+)>$/)?.[1] || sender;
+  const from = `${brand.name} <${address}>`;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -84,13 +88,13 @@ export async function notifyOrderConfirmed(order: {
     priceAtPurchase: number;
   }>;
 }): Promise<void> {
-  const smsMsg = `Namaste ${order.customerName || "Customer"}! Your SilkMode Fashion order ${order.orderNumber} (Rs.${order.totalAmount.toLocaleString("en-IN")}, ${order.paymentMethod.toUpperCase()}) is confirmed. Thank you for shopping with us!`;
+  const smsMsg = `Namaste ${order.customerName || "Customer"}! Your ${brand.name} order ${order.orderNumber} (Rs.${order.totalAmount.toLocaleString("en-IN")}, ${order.paymentMethod.toUpperCase()}) is confirmed. Thank you for shopping with us!`;
 
   const emailHtml = `
     <div style="font-family: sans-serif; max-width: 560px; margin: auto; padding: 24px; border: 1px solid #e8dec8; border-radius: 12px;">
       <h2 style="color: #58111A; margin-top: 0;">Order Confirmed — ${order.orderNumber}</h2>
       <p>Namaste ${order.customerName || "Valued Customer"},</p>
-      <p>Thank you for your order with <strong>SilkMode Fashion, Surat</strong>.</p>
+      <p>Thank you for your order with <strong>${brand.name}, Surat</strong>.</p>
       <p><strong>Order Number:</strong> ${order.orderNumber}<br/>
          <strong>Amount:</strong> ₹${order.totalAmount.toLocaleString("en-IN")} (GST Included)<br/>
          <strong>Payment Method:</strong> ${order.paymentMethod.toUpperCase()}</p>
@@ -98,7 +102,7 @@ export async function notifyOrderConfirmed(order: {
     </div>
   `;
 
-  const adminEmail = (process.env.ADMIN_EMAIL || "silkmodefashion06@gmail.com").trim();
+  const adminEmail = (process.env.ADMIN_EMAIL || brand.adminEmailFallback).trim();
   const addr = order.shippingAddress;
   const addrHtml = addr
     ? `${addr.fullName || order.customerName || ""} (+91 ${addr.phone || order.customerPhone || ""})<br/>${addr.line1 || ""}${addr.line2 ? `, ${addr.line2}` : ""}<br/>${addr.city || ""}, ${addr.state || ""} - <strong>${addr.pincode || ""}</strong>`
@@ -131,12 +135,12 @@ export async function notifyOrderConfirmed(order: {
     sendSmsNotification(order.customerPhone, smsMsg),
     sendEmailNotification({
       to: order.customerEmail,
-      subject: `Order Confirmed: ${order.orderNumber} | SilkMode Fashion`,
+      subject: `Order Confirmed: ${order.orderNumber} | ${brand.name}`,
       html: emailHtml,
     }),
     sendEmailNotification({
       to: adminEmail,
-      subject: `New Order: ${order.orderNumber} (₹${order.totalAmount.toLocaleString("en-IN")}) | SilkMode Admin`,
+      subject: `New Order: ${order.orderNumber} (₹${order.totalAmount.toLocaleString("en-IN")}) | ${brand.shortName} Admin`,
       html: adminHtml,
     }),
   ]);
@@ -150,7 +154,7 @@ export async function notifyOrderStatusUpdate(params: {
   customerEmail?: string;
   customerName?: string;
 }): Promise<void> {
-  const smsMsg = `SilkMode Fashion: Order ${params.orderNumber} status updated to ${params.status.toUpperCase()}.${params.note ? " " + params.note : ""}`;
+  const smsMsg = `${brand.name}: Order ${params.orderNumber} status updated to ${params.status.toUpperCase()}.${params.note ? " " + params.note : ""}`;
   const emailHtml = `
     <div style="font-family: sans-serif; max-width: 560px; margin: auto; padding: 24px; border: 1px solid #e8dec8; border-radius: 12px;">
       <h2 style="color: #58111A; margin-top: 0;">Order Update — ${params.orderNumber}</h2>
@@ -163,7 +167,7 @@ export async function notifyOrderStatusUpdate(params: {
     sendSmsNotification(params.customerPhone, smsMsg),
     sendEmailNotification({
       to: params.customerEmail,
-      subject: `Order ${params.orderNumber}: ${params.status.toUpperCase()} | SilkMode Fashion`,
+      subject: `Order ${params.orderNumber}: ${params.status.toUpperCase()} | ${brand.name}`,
       html: emailHtml,
     }),
   ]);

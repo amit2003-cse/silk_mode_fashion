@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,10 +17,6 @@ interface ProductCardProps {
 export default function ProductCard({ product, onQuickView }: ProductCardProps) {
   const router = useRouter();
   const { addToCart, buyNow } = useCart();
-  const [currentImageIdx, setCurrentImageIdx] = useState(0);
-  const [selectedColor, setSelectedColor] = useState<string | undefined>(
-    product.colors?.[0]?.name
-  );
   const [imageError, setImageError] = useState(false);
 
   const formattedPrice = `Rs. ${product.price.toLocaleString("en-IN")}`;
@@ -27,16 +24,14 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
     ? `MRP ₹${product.originalPrice.toLocaleString("en-IN")}`
     : null;
 
-  const selectedColorObj =
-    (selectedColor ? product.colors?.find((c) => c.name === selectedColor) : undefined) ||
-    product.colors?.[0];
+  const defaultColor = product.colors?.[0];
   const isVariantInStock =
-    product.inStock !== false && (selectedColorObj?.stock ?? 10) > 0;
+    product.inStock !== false && (defaultColor?.stock ?? 10) > 0;
 
   // Fallback image if remote URL fails
   const imageSource = imageError
     ? "/images/hero-banner-2.jpg"
-    : product.images[currentImageIdx] || product.images[0] || "/images/hero-banner-2.jpg";
+    : product.images[0] || "/images/hero-banner-2.jpg";
 
   const productUrl = `/products/${product.slug}`;
 
@@ -63,7 +58,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
       >
         <Image
           src={imageSource}
-          alt={`${product.name} | SilkMode Fashion Surat`}
+          alt={`${product.name} | ${brand.name} Surat`}
           fill
           onError={() => setImageError(true)}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -114,38 +109,6 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
               {formattedPrice}
             </span>
           </div>
-
-          {/* Interactive Color Swatches (Method 1) */}
-          {product.colors && product.colors.length > 1 && (
-            <div className="mt-2 pt-1.5 border-t border-stone-100">
-              <div className="flex items-center justify-between text-[10px] text-stone-500 mb-1">
-                <span>{product.colors.length} Shades</span>
-                <span className="font-semibold text-stone-800 truncate max-w-[90px]">{selectedColor}</span>
-              </div>
-              <div className="flex items-center flex-wrap gap-1.5">
-                {product.colors.map((c, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    title={c.name}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setCurrentImageIdx(c.imageIndex);
-                      setSelectedColor(c.name);
-                    }}
-                    style={{ backgroundColor: c.hex }}
-                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border transition-transform cursor-pointer ${
-                      currentImageIdx === c.imageIndex
-                        ? "ring-2 ring-offset-1 ring-[#58111A] scale-110"
-                        : "border-stone-300 opacity-80 hover:opacity-100"
-                    }`}
-                    aria-label={`Select ${c.name}`}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Buy Now (Primary) + Add to Cart (Secondary) Actions */}
@@ -156,7 +119,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              addToCart(product, selectedColor, 1);
+              addToCart(product, defaultColor?.name, 1);
             }}
             className="w-full flex items-center justify-center space-x-1.5 py-1.5 px-2 sm:py-2 sm:px-3 rounded-lg bg-white hover:bg-stone-50 disabled:bg-stone-100 text-[#58111A] disabled:text-stone-400 border border-[#58111A]/30 disabled:border-stone-200 transition-all duration-200 text-[11px] sm:text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
           >
@@ -170,7 +133,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              buyNow(product, selectedColor, 1);
+              buyNow(product, defaultColor?.name, 1);
             }}
             className="w-full flex items-center justify-center space-x-1 py-1.5 px-2 sm:py-2 rounded-lg bg-[#58111A] hover:bg-[#430D14] disabled:bg-stone-300 text-white shadow-sm transition-all duration-200 text-[11px] sm:text-xs font-bold truncate cursor-pointer disabled:cursor-not-allowed"
           >

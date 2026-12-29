@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import type { Metadata, Viewport } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
@@ -11,11 +12,11 @@ import { CartProvider } from "@/context/CartContext";
 import { GTM_ID } from "@/lib/gtm";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.silkmodefashion.in"),
-  title: "Silk Mode Fashion | Premium Handcrafted Sarees & Ethnic Wear",
-  description: "Explore the royal collection of Banarasi, Kanjivaram, Organza, and Designer Sarees woven in timeless tradition at Silk Mode Fashion.",
+  metadataBase: new URL(brand.siteUrl),
+  title: `${brand.name} | Premium Handcrafted Sarees & Ethnic Wear`,
+  description: `Explore the royal collection of Banarasi, Kanjivaram, Organza, and Designer Sarees woven in timeless tradition at ${brand.name}.`,
   icons: {
-    icon: "/images/da66b080-7b45-45d1-bba8-14e0583018dc.png",
+    icon: brand.lotus,
   },
 };
 

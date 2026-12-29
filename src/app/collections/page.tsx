@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState, useMemo, useEffect, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -169,7 +170,7 @@ function CollectionsContent() {
             </p>
           </div>
           <a
-            href={getGeneralWhatsAppUrl("Hello Silk Mode Fashion, I would like to enquire about your handcrafted sarees and suits collection.")}
+            href={getGeneralWhatsAppUrl(`Hello ${brand.name}, I would like to enquire about your handcrafted sarees and suits collection.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-white text-[#58111A] hover:bg-stone-100 rounded-full text-xs font-bold transition shadow-xs shrink-0"

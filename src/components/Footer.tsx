@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,15 +21,15 @@ export default function Footer() {
             <Link href="/" className="inline-flex items-center space-x-3.5 group">
               <div className="relative w-12 h-12 shrink-0">
                 <Image
-                  src="/images/da66b080-7b45-45d1-bba8-14e0583018dc.png"
-                  alt="Silk Mode Fashion"
+                  src={brand.emblem}
+                  alt={brand.name}
                   fill
                   className="object-contain"
                 />
               </div>
               <div className="flex flex-col">
                 <span className="font-serif-luxury text-lg font-bold tracking-[0.2em] text-[#F3E5C8] uppercase leading-tight group-hover:text-white transition-colors">
-                  SILK MODE
+                  {brand.shortName}
                 </span>
                 <span className="text-[9.5px] tracking-[0.35em] text-[#D4AF37] uppercase font-semibold leading-tight mt-0.5">
                   FASHION • SURAT
@@ -45,7 +46,7 @@ export default function Footer() {
             </p>
 
             <p className="text-xs text-[#D9CCB4]">
-              Silk Mode Fashion is a premium brand dedicated to authentic Indian handlooms and designer sarees.
+              {brand.name} is a premium brand dedicated to authentic Indian handlooms and designer sarees.
             </p>
 
             {/* Direct Contact Details */}
@@ -72,8 +73,8 @@ export default function Footer() {
 
               <div className="flex items-center space-x-3">
                 <Mail className="w-4 h-4 text-[#D4AF37]" />
-                <a href="mailto:silkmodefashion06@gmail.com" className="hover:text-[#D4AF37] transition">
-                  silkmodefashion06@gmail.com
+                <a href={`mailto:${brand.email}`} className="hover:text-[#D4AF37] transition">
+                  {brand.email}
                 </a>
               </div>
             </div>
@@ -81,11 +82,11 @@ export default function Footer() {
             {/* Social Links - Official Instagram & Facebook */}
             <div className="pt-3 flex flex-wrap gap-3">
               <a
-                href="https://www.instagram.com/silkmode_fashion?utm_source=qr&jplx=dGxwbTUyNm5zcTlj"
+                href={brand.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center space-x-2.5 px-3.5 py-2 rounded-full border border-white/30 hover:border-[#D4AF37] hover:bg-white/10 transition text-white group"
-                aria-label="Follow Silk Mode Fashion on Instagram"
+                aria-label={`Follow ${brand.name} on Instagram`}
               >
                 <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#FD5949] via-[#D6249F] to-[#285AEB] flex items-center justify-center text-white shrink-0 shadow-xs">
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -94,16 +95,16 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-[10px] text-stone-300 uppercase tracking-widest font-medium">Follow on Instagram</span>
-                  <span className="text-xs font-semibold text-[#D4AF37] group-hover:underline">@silkmode_fashion</span>
+                  <span className="text-xs font-semibold text-[#D4AF37] group-hover:underline">@{brand.instagramHandle}</span>
                 </div>
               </a>
 
               <a
-                href="https://www.facebook.com/people/Silk-mode-fashion/61596914125053/"
+                href={brand.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center space-x-2.5 px-3.5 py-2 rounded-full border border-white/30 hover:border-[#D4AF37] hover:bg-white/10 transition text-white group"
-                aria-label="Follow Silk Mode Fashion on Facebook"
+                aria-label={`Follow ${brand.name} on Facebook`}
               >
                 <div className="w-7 h-7 rounded-full bg-[#1877F2] flex items-center justify-center text-white shrink-0 shadow-xs">
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -112,7 +113,7 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-[10px] text-stone-300 uppercase tracking-widest font-medium">Follow on Facebook</span>
-                  <span className="text-xs font-semibold text-[#D4AF37] group-hover:underline">Silk Mode Fashion</span>
+                  <span className="text-xs font-semibold text-[#D4AF37] group-hover:underline">{brand.name}</span>
                 </div>
               </a>
             </div>
@@ -206,7 +207,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/#about" className="hover:text-white transition">
-                  About Silk Mode Fashion
+                  About {brand.name}
                 </Link>
               </li>
               <li>
@@ -220,7 +221,7 @@ export default function Footer() {
 
         {/* Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#D9CCB4] space-y-2 sm:space-y-0 text-center sm:text-left">
-          <p>© 2026, Silk Mode Fashion. All rights reserved.</p>
+          <p>© 2026, {brand.name}. All rights reserved.</p>
           <p className="text-[11px] text-[#D9CCB4]/80">
             Handcrafted with love for Indian Heritage Weaves.
           </p>

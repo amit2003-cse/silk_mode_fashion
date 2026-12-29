@@ -1,3 +1,4 @@
+import { brand } from "../config/brand";
 import fs from "node:fs";
 import { PRODUCTS_DATA } from "../data/products";
 import { ensureIndexes, getDb, getMongoClient } from "../lib/db";
@@ -77,7 +78,7 @@ async function main() {
   }
 
   // Ensure initial admin account exists
-  const adminEmail = (process.env.ADMIN_EMAIL || "silkmodefashion06@gmail.com").toLowerCase();
+  const adminEmail = (process.env.ADMIN_EMAIL || brand.adminEmailFallback).toLowerCase();
   await db.collection("users").updateOne(
     { email: adminEmail },
     {
@@ -87,7 +88,7 @@ async function main() {
         updatedAt: now,
       },
       $setOnInsert: {
-        name: "SilkMode Admin",
+        name: `${brand.shortName} Admin`,
         addresses: [],
         createdAt: now,
       },

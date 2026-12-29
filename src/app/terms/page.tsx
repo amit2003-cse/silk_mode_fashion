@@ -1,12 +1,13 @@
+import { brand } from "@/config/brand";
 import type { Metadata } from "next";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | SilkMode Fashion",
+  title: `Terms & Conditions | ${brand.name}`,
   description:
-    "Terms of use, pricing, Cash on Delivery limits, and order policies for SilkMode Fashion.",
+    `Terms of use, pricing, Cash on Delivery limits, and order policies for ${brand.name}.`,
 };
 
 export default function TermsPage() {
@@ -19,7 +20,7 @@ export default function TermsPage() {
         <div className="bg-white border border-[#E8DEC8] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#58111A] font-semibold">
-              SilkMode Fashion • Surat
+              {brand.name} • Surat
             </p>
             <h1 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-stone-900 mt-1">
               Terms &amp; Conditions

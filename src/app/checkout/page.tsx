@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -208,7 +209,7 @@ function CheckoutContent() {
         key: data.razorpayKeyId,
         amount: Math.round(chargeAmount * 100),
         currency: "INR",
-        name: "SilkMode Fashion",
+        name: brand.name,
         description: `Order ${data.orderNumber}`,
         order_id: data.razorpayOrderId,
         prefill: {

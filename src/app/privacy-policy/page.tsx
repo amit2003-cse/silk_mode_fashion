@@ -1,12 +1,13 @@
+import { brand } from "@/config/brand";
 import type { Metadata } from "next";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | SilkMode Fashion",
+  title: `Privacy Policy | ${brand.name}`,
   description:
-    "How SilkMode Fashion collects, uses, and protects your personal, authentication, and order information.",
+    `How ${brand.name} collects, uses, and protects your personal, authentication, and order information.`,
 };
 
 export default function PrivacyPolicyPage() {
@@ -19,7 +20,7 @@ export default function PrivacyPolicyPage() {
         <div className="bg-white border border-[#E8DEC8] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#58111A] font-semibold">
-              SilkMode Fashion • Surat
+              {brand.name} • Surat
             </p>
             <h1 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-stone-900 mt-1">
               Privacy Policy
@@ -32,8 +33,7 @@ export default function PrivacyPolicyPage() {
               1. Information We Collect
             </h2>
             <p>
-              When you sign in via Google or Mobile OTP, browse, or place an order on SilkMode
-              Fashion, we collect your name, email address, mobile number, and delivery address
+              When you sign in via Google or Mobile OTP, browse, or place an order on {brand.name}, we collect your name, email address, mobile number, and delivery address
               details needed to fulfill your order.
             </p>
           </section>
@@ -67,10 +67,10 @@ export default function PrivacyPolicyPage() {
             <p>
               For data access or deletion requests, write to{" "}
               <a
-                href="mailto:silkmodefashion06@gmail.com"
+                href={`mailto:${brand.email}`}
                 className="text-[#58111A] font-semibold underline"
               >
-                silkmodefashion06@gmail.com
+                {brand.email}
               </a>
               .
             </p>

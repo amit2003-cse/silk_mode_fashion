@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { MapPin, Plus, Trash2, LogOut, User, Shield, Loader2, ArrowLeft } from "lucide-react";
@@ -141,7 +142,7 @@ export default function AccountPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="font-serif-luxury text-2xl font-bold text-stone-900">
-                    {user.name || "SilkMode Customer"}
+                    {user.name || `${brand.shortName} Customer`}
                   </h1>
                   {user.role === "admin" && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#58111A]/10 text-[#58111A]">

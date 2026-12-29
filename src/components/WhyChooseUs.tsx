@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import React from "react";
 import { ShieldCheck, Sparkles, MessageCircle, Truck } from "lucide-react";
 
@@ -30,7 +31,7 @@ export default function WhyChooseUs() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-10">
           <h2 className="font-serif-luxury text-2xl sm:text-3xl text-[#2B2927]">
-            Why Choose Silk Mode Fashion
+            Why Choose {brand.name}
           </h2>
           <p className="mt-2 text-sm text-[#6E675F]">
             Committed to preserving the soul of Indian handlooms with modern convenience.

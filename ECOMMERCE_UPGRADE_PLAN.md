@@ -1,4 +1,4 @@
-# E-Commerce Upgrade Plan (Phase 1 to 6): SilkMode Fashion
+# E-Commerce Upgrade Plan (Phase 1 to 6): Hirvansham Fashion
 
 **Tech Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, MongoDB Atlas, Cloudflare Workers (`@opennextjs/cloudflare`), Cloudflare R2, Razorpay, 2Factor API (OTP & SMS), Resend (Email), Google Sign-In.
 

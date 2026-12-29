@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/config/brand";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -252,8 +253,8 @@ export default function ProductDetailClient({
       if (navigator.share) {
         try {
           await navigator.share({
-            title: `${product.name} | Silk Mode Fashion`,
-            text: `Look at this beautiful saree from Silk Mode Fashion: ${product.name}`,
+            title: `${product.name} | ${brand.name}`,
+            text: `Look at this beautiful saree from ${brand.name}: ${product.name}`,
             url: window.location.href,
           });
           return;
@@ -828,7 +829,7 @@ export default function ProductDetailClient({
                     <div className="grid grid-cols-3 py-1.5">
                       <span className="font-semibold text-stone-500">Origin</span>
                       <span className="col-span-2 text-stone-900 font-medium">
-                        Surat, Gujarat, India (Silk Mode Fashion Weaving Atelier)
+                        Surat, Gujarat, India ({brand.name} Weaving Atelier)
                       </span>
                     </div>
                   </div>
