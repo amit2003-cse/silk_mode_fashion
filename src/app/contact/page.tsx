@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import { CLIENT_PHONE, getGeneralWhatsAppUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: `Contact Us | ${brand.name} Surat`,
   description:
     `Contact ${brand.name} Surat for order support, returns, and saree enquiries.`,

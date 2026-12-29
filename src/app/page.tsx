@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { CLIENT_PHONE, WHATSAPP_COUNTRY_CODE } from "@/lib/whatsapp";
 import { brand } from "@/config/brand";
 import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
@@ -5,50 +7,62 @@ import { getActiveProductsFromDb } from "@/lib/products";
 
 export const revalidate = 120;
 
+const title = `${brand.name} Surat | Sarees, Lehengas & Salwar Suits`;
+const description = `Shop Banarasi and Kanjivaram silk sarees, bridal lehengas and designer salwar suits from ${brand.name} Surat. Delivery across India.`;
+const url = `${brand.siteUrl}/`;
+const image = `${url}images/products/kanjivaram-zari-tissue-4.jpg`;
+
 export const metadata: Metadata = {
-  title: `${brand.name} Surat | Pure Handcrafted Silk Sarees & Ethnic Wear`,
-  description:
-    `Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from ${brand.name} Surat. Direct artisan weaves & all-India delivery.`,
-  keywords: [
-    brand.name,
-    `${brand.name} Surat`,
-    "Surat silk sarees",
-    "handcrafted sarees Surat",
-    "bridal lehenga Surat",
-    "designer salwar suits Surat",
-    "Surat saree manufacturer",
-  ],
-  alternates: {
-    canonical: `${brand.siteUrl}/`,
-  },
+  title,
+  description,
+  alternates: { canonical: url },
   openGraph: {
-    title: `${brand.name} Surat | Pure Handcrafted Silk Sarees & Ethnic Wear`,
-    description:
-      `Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from ${brand.name} Surat. Direct artisan weaves & all-India delivery.`,
-    url: `${brand.siteUrl}/`,
+    title,
+    description,
+    url,
     siteName: brand.name,
-    images: [
-      {
-        url: `${brand.siteUrl}/images/products/kanjivaram-zari-tissue-4.jpg`,
-        width: 1200,
-        height: 630,
-        alt: `${brand.name} Surat - Handcrafted Silk Sarees`,
-      },
-    ],
+    images: [{ url: image, alt: `Kanjivaram silk saree from ${brand.name} Surat` }],
     locale: "en_IN",
     type: "website",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${brand.name} Surat | Pure Handcrafted Silk Sarees & Ethnic Wear`,
-    description:
-      `Shop authentic Banarasi, Kanjivaram, Organza sarees, and bridal lehengas at manufacturer prices from ${brand.name} Surat. Direct artisan weaves & all-India delivery.`,
-    images: [`${brand.siteUrl}/images/products/kanjivaram-zari-tissue-4.jpg`],
-  },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
+};
+
+const storeId = `${url}#store`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "OnlineStore",
+      "@id": storeId,
+      name: brand.name,
+      url,
+      logo: brand.siteUrl + brand.logo,
+      email: brand.email,
+      telephone: `+${WHATSAPP_COUNTRY_CODE}${CLIENT_PHONE}`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Surat",
+        addressRegion: "Gujarat",
+        addressCountry: "IN",
+      },
+    },
+    {
+      "@type": "WebSite",
+      name: brand.name,
+      alternateName: `${brand.name} Surat`,
+      url,
+      publisher: { "@id": storeId },
+    },
+  ],
 };
 
 export default async function HomePage() {
   const products = await getActiveProductsFromDb();
-  return <HomeClient products={products} />;
+  return (
+    <>
+      <JsonLd data={structuredData} />
+      <HomeClient products={products} />
+    </>
+  );
 }
-

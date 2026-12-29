@@ -9,6 +9,7 @@
     "binding": "ASSETS"
   },
   "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://hirvanshamfashion.in",
     "MONGODB_DB": "silkmodefashion",
     "R2_PUBLIC_URL": "https://pub-e469e267b4b049eda6d26e83f2ebe5a7.r2.dev",
     "R2_BUCKET_NAME": "silkmode-products",

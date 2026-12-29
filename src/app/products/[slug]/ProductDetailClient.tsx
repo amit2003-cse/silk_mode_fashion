@@ -247,6 +247,8 @@ export default function ProductDetailClient({
     ? "/images/hero-banner-2.jpg"
     : product.images[selectedImageIdx] || product.images[0] || "/images/hero-banner-2.jpg";
 
+  const productUrl = `${brand.siteUrl}/products/${product.slug}`;
+
   // Share handler
   const handleShare = async () => {
     if (typeof window !== "undefined") {
@@ -255,14 +257,14 @@ export default function ProductDetailClient({
           await navigator.share({
             title: `${product.name} | ${brand.name}`,
             text: `Look at this beautiful saree from ${brand.name}: ${product.name}`,
-            url: window.location.href,
+            url: productUrl,
           });
           return;
         } catch {
           // Fallback to clipboard
         }
       }
-      navigator.clipboard.writeText(window.location.href);
+      navigator.clipboard.writeText(productUrl);
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2500);
     }
@@ -270,6 +272,7 @@ export default function ProductDetailClient({
 
   // WhatsApp link generator
   const currentWhatsAppUrl = getProductWhatsAppUrl({
+    productUrl,
     name: product.name,
     price: product.price,
     category: product.category,

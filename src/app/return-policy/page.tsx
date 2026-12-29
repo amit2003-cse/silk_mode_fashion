@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/return-policy" },
   title: `Return, Refund & Cancellation Policy | ${brand.name}`,
   description:
     `Read ${brand.name}'s pre-shipment cancellation, 3-day return eligibility, and refund policy.`,

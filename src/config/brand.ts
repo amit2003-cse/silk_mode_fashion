@@ -5,7 +5,7 @@ const instagramHandle = "silkmode_fashion";
 export const brand = {
   shortName,
   name: `${shortName} Fashion`,
-  siteUrl: "https://www.silkmodefashion.in",
+  siteUrl: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://hirvanshamfashion.in").origin,
   email: "hirvanshamfashion@gmail.com",
   adminEmailFallback: "silkmodefashion06@gmail.com",
   ordersEmail: "orders@silkmodefashion.in",

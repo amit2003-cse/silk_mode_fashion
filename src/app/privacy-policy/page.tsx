@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy-policy" },
   title: `Privacy Policy | ${brand.name}`,
   description:
     `How ${brand.name} collects, uses, and protects your personal, authentication, and order information.`,

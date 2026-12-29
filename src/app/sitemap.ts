@@ -1,30 +1,16 @@
+import type { MetadataRoute } from "next";
 import { brand } from "@/config/brand";
-import type { MetadataRoute } from 'next';
-import { PRODUCTS_DATA } from '@/data/products';
+import { getActiveProductsFromDb } from "@/lib/products";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = brand.siteUrl;
+export const revalidate = 120;
 
-  // 1. Important public static pages
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/`,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/collections`,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-  ];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getActiveProductsFromDb();
+  const paths = new Set([
+    "/", "/collections", "/contact", "/shipping-policy",
+    "/return-policy", "/privacy-policy", "/terms",
+    ...products.map(({ slug }) => `/products/${slug}`),
+  ]);
 
-  // 2. Individual public product detail pages (all catalog products)
-  const productRoutes: MetadataRoute.Sitemap = PRODUCTS_DATA.map((product) => ({
-    url: `${baseUrl}/products/${product.slug}`,
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }));
-
-  return [...staticRoutes, ...productRoutes];
+  return Array.from(paths, (path) => ({ url: brand.siteUrl + path }));
 }

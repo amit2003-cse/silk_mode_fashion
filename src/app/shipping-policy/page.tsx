@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shipping-policy" },
   title: `Shipping & Delivery Policy | ${brand.name}`,
   description:
     `Shipping rates (FREE delivery + ₹101 off on Prepaid, ₹99 delivery on COD with no advance), and 4–7 days delivery timelines for ${brand.name} Surat.`,
