@@ -194,6 +194,14 @@ export default function ProductDetailClient({
     if (isMouseDown && mouseStartX !== null && Math.abs(mouseStartX - e.clientX) > 10) {
       didDragRef.current = true;
     }
+    // Disable hover zoom on touch devices or when hovering over buttons (arrows/share/fullscreen)
+    if (
+      (typeof window !== "undefined" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) ||
+      (e.target instanceof HTMLElement && e.target.closest("button"))
+    ) {
+      if (isHoverZooming) setIsHoverZooming(false);
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
@@ -363,8 +371,14 @@ export default function ProductDetailClient({
                 <>
                   <button
                     type="button"
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onMouseMove={(e) => {
+                      e.stopPropagation();
+                      setIsHoverZooming(false);
+                    }}
                     onClick={(e) => {
                       e.stopPropagation();
+                      setIsHoverZooming(false);
                       goToPrevImage();
                     }}
                     aria-label="Previous Image"
@@ -375,8 +389,14 @@ export default function ProductDetailClient({
 
                   <button
                     type="button"
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onMouseMove={(e) => {
+                      e.stopPropagation();
+                      setIsHoverZooming(false);
+                    }}
                     onClick={(e) => {
                       e.stopPropagation();
+                      setIsHoverZooming(false);
                       goToNextImage();
                     }}
                     aria-label="Next Image"
