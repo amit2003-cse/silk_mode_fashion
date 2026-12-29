@@ -41,7 +41,10 @@ export async function POST(req: NextRequest) {
     }
 
     const email = tokenInfo.email.toLowerCase();
-    const adminEmail = (process.env.ADMIN_EMAIL || brand.adminEmailFallback).toLowerCase();
+    const adminEmails = [
+      process.env.ADMIN_EMAIL || brand.adminEmailFallback,
+      process.env.ADDITIONAL_ADMIN_EMAIL ?? "hirvanshamfashion@gmail.com",
+    ];
     const now = new Date();
 
     const db = await getDb();
@@ -49,13 +52,14 @@ export async function POST(req: NextRequest) {
     const existing = await usersCol.findOne({ email });
 
     let userId: string;
-    let role: UserRole = email === adminEmail ? "admin" : "customer";
+    const isAdmin = existing?.role === "admin" ||
+      adminEmails.some((address) => address.trim().toLowerCase() === email);
+    const role: UserRole = isAdmin ? "admin" : "customer";
     let phone: string | undefined;
     const name = existing?.name || tokenInfo.name || email.split("@")[0];
 
     if (existing) {
       userId = existing._id.toString();
-      role = existing.role === "admin" || email === adminEmail ? "admin" : "customer";
       phone = existing.phone;
       await usersCol.updateOne(
         { _id: existing._id },
