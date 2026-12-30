@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
-import { getSessionUser, setSessionCookie, signSessionToken, UserRole } from "@/lib/auth";
+import { getSessionUser, setSessionCookie, signSessionToken } from "@/lib/auth";
 
 export async function GET() {
   const session = await getSessionUser();
@@ -28,7 +28,7 @@ export async function GET() {
         name: userDoc.name ?? null,
         email: userDoc.email ?? null,
         phone: userDoc.phone ?? null,
-        role: userDoc.role ?? "customer",
+        role: session.role,
         addresses: userDoc.addresses ?? [],
       },
     });
@@ -73,7 +73,7 @@ export async function PATCH(req: NextRequest) {
 
     const token = await signSessionToken({
       userId: updated._id.toString(),
-      role: (updated.role as UserRole) || "customer",
+      role: session.role,
       name: updated.name,
       email: updated.email,
       phone: updated.phone,
@@ -86,7 +86,7 @@ export async function PATCH(req: NextRequest) {
         name: updated.name ?? null,
         email: updated.email ?? null,
         phone: updated.phone ?? null,
-        role: updated.role ?? "customer",
+        role: session.role,
         addresses: updated.addresses ?? [],
       },
     });

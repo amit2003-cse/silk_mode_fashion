@@ -712,8 +712,8 @@ export default function ProductDetailClient({
               <div className="flex items-start space-x-2.5 p-3 rounded-xl bg-white border border-stone-200/80">
                 <Truck className="w-4 h-4 text-[#58111A] shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <h5 className="font-bold text-stone-900">Pan-India Express Delivery</h5>
-                  <p className="text-stone-500 text-[11px] mt-0.5">Dispatched within 24-48 hrs</p>
+                  <p className="text-stone-600">Estimated delivery time</p>
+                  <strong className="block mt-0.5 text-stone-900">4–7 days</strong>
                 </div>
               </div>
 

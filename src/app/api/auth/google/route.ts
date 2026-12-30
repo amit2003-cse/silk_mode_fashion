@@ -1,7 +1,6 @@
-import { brand } from "@/config/brand";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { setSessionCookie, signSessionToken, UserRole } from "@/lib/auth";
+import { isAdminEmail, setSessionCookie, signSessionToken, UserRole } from "@/lib/auth";
 
 interface GoogleTokenInfo {
   aud?: string;
@@ -41,10 +40,6 @@ export async function POST(req: NextRequest) {
     }
 
     const email = tokenInfo.email.toLowerCase();
-    const adminEmails = [
-      process.env.ADMIN_EMAIL || brand.adminEmailFallback,
-      process.env.ADDITIONAL_ADMIN_EMAIL ?? "hirvanshamfashion@gmail.com",
-    ];
     const now = new Date();
 
     const db = await getDb();
@@ -52,9 +47,7 @@ export async function POST(req: NextRequest) {
     const existing = await usersCol.findOne({ email });
 
     let userId: string;
-    const isAdmin = existing?.role === "admin" ||
-      adminEmails.some((address) => address.trim().toLowerCase() === email);
-    const role: UserRole = isAdmin ? "admin" : "customer";
+    const role: UserRole = isAdminEmail(email) ? "admin" : "customer";
     let phone: string | undefined;
     const name = existing?.name || tokenInfo.name || email.split("@")[0];
 
@@ -67,7 +60,8 @@ export async function POST(req: NextRequest) {
           $set: {
             googleId: tokenInfo.sub,
             name,
-            role,
+            // The shared database also serves the legacy storefront.
+            ...(role === "admin" ? { role } : {}),
             updatedAt: now,
           },
         }

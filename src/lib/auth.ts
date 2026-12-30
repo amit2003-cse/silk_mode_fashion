@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -5,6 +6,11 @@ export const SESSION_COOKIE_NAME = "sm_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 export type UserRole = "customer" | "admin";
+
+export function isAdminEmail(email?: string): boolean {
+  const allowed = process.env.ADMIN_EMAIL?.trim() || brand.adminEmailFallback;
+  return email?.trim().toLowerCase() === allowed.toLowerCase();
+}
 
 export interface SessionPayload {
   userId: string;
@@ -99,6 +105,10 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
     const decoded = JSON.parse(new TextDecoder().decode(fromBase64Url(body))) as SessionPayload;
     if (!decoded.exp || decoded.exp < Math.floor(Date.now() / 1000)) {
       return null;
+    }
+    // Recheck existing sessions when the admin address changes.
+    if (decoded.role === "admin" && !isAdminEmail(decoded.email)) {
+      decoded.role = "customer";
     }
     return decoded;
   } catch {

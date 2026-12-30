@@ -1,5 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [{
+      source: "/:path*",
+      has: [{ type: "host", value: "www\\.hirvanshamfashion\\.in" }],
+      destination: "https://hirvanshamfashion.in/:path*",
+      permanent: true,
+    }];
+  },
   images: {
     unoptimized: true,
     remotePatterns: [

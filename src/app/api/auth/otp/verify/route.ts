@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { setSessionCookie, signSessionToken, UserRole } from "@/lib/auth";
+import { isAdminEmail, setSessionCookie, signSessionToken, UserRole } from "@/lib/auth";
 
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 
@@ -65,13 +65,12 @@ export async function POST(req: NextRequest) {
     const existing = await usersCol.findOne({ phone });
 
     let userId: string;
-    let role: UserRole = "customer";
+    const role: UserRole = existing?.role === "admin" && isAdminEmail(existing.email) ? "admin" : "customer";
     let name: string | undefined;
     let email: string | undefined;
 
     if (existing) {
       userId = existing._id.toString();
-      role = (existing.role as UserRole) || "customer";
       name = existing.name;
       email = existing.email;
       await usersCol.updateOne({ _id: existing._id }, { $set: { updatedAt: now } });

@@ -1,6 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "silk-mode-fashion",
+  "name": "hirvansham-fashion",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "hirvanshamfashion.in/*", "zone_name": "hirvanshamfashion.in" },
+    { "pattern": "www.hirvanshamfashion.in/*", "zone_name": "hirvanshamfashion.in" }
+  ],
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-05-05",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -14,8 +19,7 @@
     "R2_PUBLIC_URL": "https://pub-e469e267b4b049eda6d26e83f2ebe5a7.r2.dev",
     "R2_BUCKET_NAME": "silkmode-products",
     "R2_ENDPOINT": "https://d990b1ea43496c65a1b3780a1b7351d8.r2.cloudflarestorage.com",
-    "ADMIN_EMAIL": "silkmodefashion06@gmail.com",
-    "ADDITIONAL_ADMIN_EMAIL": "hirvanshamfashion@gmail.com",
-    "RESEND_FROM_EMAIL": "orders@silkmodefashion.in"
+    "ADMIN_EMAIL": "hirvanshamfashion@gmail.com",
+    "RESEND_FROM_EMAIL": "orders@hirvanshamfashion.in"
   }
 }
